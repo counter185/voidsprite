@@ -107,7 +107,7 @@ std::string shiftJIStoUTF8(std::string a)
 
     int stringPtr = 0;
     while (stringPtr < a.size()) {
-        uint16_t sjisChar = a[stringPtr++];
+        u16 sjisChar = a[stringPtr++];
         if (shiftjisToUTF8Map.contains(sjisChar)) {
             ret += shiftjisToUTF8Map[sjisChar];
         }

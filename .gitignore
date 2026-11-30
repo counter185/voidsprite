@@ -483,3 +483,5 @@ android-project/local.properties
 /freesprite/steam/*.h
 cmake/libsteam_api64.so
 freesprite/steam/steam_api.json
+/AppDir
+/appimage-build

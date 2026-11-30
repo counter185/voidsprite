@@ -156,6 +156,8 @@ add_executable(voidsprite
 )
 if(VOIDSPRITE_UNITY_BUILD)
     set_source_files_properties(${C_FILES} PROPERTIES SKIP_UNITY_BUILD_INCLUSION true)
+    #gcc hates this file
+    set_source_files_properties("../freesprite/shiftjis.cpp" PROPERTIES SKIP_UNITY_BUILD_INCLUSION true)
     set_property(TARGET voidsprite PROPERTY UNITY_BUILD true)
     set_property(TARGET voidsprite PROPERTY UNITY_BUILD_MODE BATCH)
     if (FLATPAK)
