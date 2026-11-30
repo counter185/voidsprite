@@ -813,6 +813,9 @@
     <ClCompile Include="io\io_bmp.cpp">
       <Filter>Source files\io</Filter>
     </ClCompile>
+    <ClCompile Include="shiftjis.cpp">
+      <Filter>Source files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="globals.h">

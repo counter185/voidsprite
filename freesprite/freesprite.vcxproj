@@ -451,6 +451,7 @@
     <ClCompile Include="ScreenWideActionBar.cpp" />
     <ClCompile Include="sdk_impl.cpp" />
     <ClCompile Include="settings.cpp" />
+    <ClCompile Include="shiftjis.cpp" />
     <ClCompile Include="SplitSessionEditor.cpp" />
     <ClCompile Include="TemplateRPG2KBattleAnim.cpp" />
     <ClCompile Include="TemplateRPG2KChipset.cpp" />
