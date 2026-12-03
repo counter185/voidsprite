@@ -4,6 +4,7 @@ class BrushRectFill :
     public BaseBrush
 {
 	XY startPos = XY{ 0,0 };
+	XY releasePos = XY{ 0,0 };
 	bool heldDown = false;
 	XY lastMousePos = XY{ 0,0 };
 	Timer64 clickTimer;
