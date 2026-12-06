@@ -38,23 +38,34 @@ UIColorPicker::UIColorPicker()
 {
     passThroughMouse = true;
 
-    colorModeTabs = new TabbedView({ 
+    std::vector<Tab> tabs = {
         { TL("vsp.maineditor.panel.colorpicker.tab.colors")},
         { TL("vsp.maineditor.panel.colorpicker.tab.last")},
         { TL("vsp.maineditor.panel.colorpicker.tab.palettes")},
         { TL("vsp.maineditor.panel.colorpicker.tab.mix")},
-        }, 85);
+    };
+    if (g_config.simpleMode) {
+        tabs.pop_back();
+        tabs.pop_back();
+    }
+
+    colorModeTabs = new TabbedView(tabs, 85);
     colorModeTabs->position = XY{ 20,30 };
     subWidgets.addDrawable(colorModeTabs);
 
     //-----------------
     //| Colors tab
 
-    colorTabs = new TabbedView({ 
+    std::vector<Tab> tabs2 = {
         { TL("vsp.maineditor.panel.colorpicker.tab.visual"), g_iconColorVisual},
         { TL("vsp.maineditor.panel.colorpicker.tab.sliders"), g_iconColorHSV},
         { TL("vsp.maineditor.panel.colorpicker.tab.other")}
-        }, 100);
+    };
+    if (g_config.simpleMode) {
+        tabs2.pop_back();
+    }
+
+    colorTabs = new TabbedView(tabs2, 100);
     colorTabs->position = XY{ 0,5 };
     colorModeTabs->tabs[0].add(colorTabs);
 
@@ -150,122 +161,129 @@ UIColorPicker::UIColorPicker()
     slidersTabStackPanel->position = {0, 10};
     colorTabs->tabs[1].add(slidersTabStackPanel);
 
-    //   -------------------
-    //   | Other tab 
-    ScrollingPanel* colorModelsPanel = new ScrollingPanel();
-    colorModelsPanel->position = XY{ 0, 5 };
-    colorModelsPanel->scrollHorizontally = false;
-    colorModelsPanel->scrollVertically = true;
-    colorModelsPanel->bgColor = Fill::Solid(0x40000000);
-    colorModelsPanel->wxWidth = 370;
-    colorModelsPanel->wxHeight = 250;
-    colorTabs->tabs[2].add(colorModelsPanel);
-    {
-        int yNow = 5;
-        int i = 0;
-        for (auto& model : g_colorModels) {
-            std::string name = model.first;
-            ColorModel* mptr = model.second;
+    if (!g_config.simpleMode) {
+        //   -------------------
+        //   | Other tab 
+        ScrollingPanel* colorModelsPanel = new ScrollingPanel();
+        colorModelsPanel->position = XY{ 0, 5 };
+        colorModelsPanel->scrollHorizontally = false;
+        colorModelsPanel->scrollVertically = true;
+        colorModelsPanel->bgColor = Fill::Solid(0x40000000);
+        colorModelsPanel->wxWidth = 370;
+        colorModelsPanel->wxHeight = 250;
+        colorTabs->tabs[2].add(colorModelsPanel);
+        {
+            int yNow = 5;
+            int i = 0;
+            for (auto& model : g_colorModels) {
+                std::string name = model.first;
+                ColorModel* mptr = model.second;
 
-            UILabel* nameLabel = new UILabel(name);
-            nameLabel->position = XY{ 5, yNow };
-            colorModelsPanel->subWidgets.addDrawable(nameLabel);
-            yNow += 30;
-
-            std::map<std::string, ColorModelValue> components;
-            auto componentRanges = mptr->componentRanges();
-
-            for (auto& component : mptr->components()) {
-                UILabel* cnameLabel = new UILabel(component);
-                cnameLabel->position = XY{ 10, yNow };
-                colorModelsPanel->subWidgets.addDrawable(cnameLabel);
-                UILabel* cvalueLabel = new UILabel("0");
-                cvalueLabel->position = XY{ 50, yNow };
-                colorModelsPanel->subWidgets.addDrawable(cvalueLabel);
-                UIColorSlider* slider = new UIColorSlider();
-                slider->position = XY{ 120, yNow };
-                slider->wxWidth = 200;
-                slider->wxHeight = 20;
-                slider->setCallbackListener(100 + i, this);
-                colorModelsPanel->subWidgets.addDrawable(slider);
+                UILabel* nameLabel = new UILabel(name);
+                nameLabel->position = XY{ 5, yNow };
+                colorModelsPanel->subWidgets.addDrawable(nameLabel);
                 yNow += 30;
-                components[component] = { slider, cvalueLabel, 0, componentRanges[component] };
+
+                std::map<std::string, ColorModelValue> components;
+                auto componentRanges = mptr->componentRanges();
+
+                for (auto& component : mptr->components()) {
+                    UILabel* cnameLabel = new UILabel(component);
+                    cnameLabel->position = XY{ 10, yNow };
+                    colorModelsPanel->subWidgets.addDrawable(cnameLabel);
+                    UILabel* cvalueLabel = new UILabel("0");
+                    cvalueLabel->position = XY{ 50, yNow };
+                    colorModelsPanel->subWidgets.addDrawable(cvalueLabel);
+                    UIColorSlider* slider = new UIColorSlider();
+                    slider->position = XY{ 120, yNow };
+                    slider->wxWidth = 200;
+                    slider->wxHeight = 20;
+                    slider->setCallbackListener(100 + i, this);
+                    colorModelsPanel->subWidgets.addDrawable(slider);
+                    yNow += 30;
+                    components[component] = { slider, cvalueLabel, 0, componentRanges[component] };
+                }
+
+                colorModels.push_back({ name, {mptr, components} });
+                i++;
             }
 
-            colorModels.push_back({ name, {mptr, components} });
-            i++;
-        }
-
 #if VSP_PLATFORM == VSP_PLATFORM_WIN32
-        UIButton* oldColorPickerButton = new UIButton(TL("vsp.maineditor.panel.colorpicker.win32picker"));
-        oldColorPickerButton->position = XY{ 5, yNow };
-        oldColorPickerButton->wxWidth = 210;
-        oldColorPickerButton->onClickCallback = [this](UIButton*) { openOldWindowsColorPicker(); };
-        colorModelsPanel->subWidgets.addDrawable(oldColorPickerButton);
-        yNow += 35;
-#elif VSP_PLATFORM == VSP_PLATFORM_LINUX
-        if (std::filesystem::exists("/usr/bin/zenity")) {
-            UIButton* oldColorPickerButton = new UIButton("Native color picker...");
+            UIButton* oldColorPickerButton = new UIButton(TL("vsp.maineditor.panel.colorpicker.win32picker"));
             oldColorPickerButton->position = XY{ 5, yNow };
             oldColorPickerButton->wxWidth = 210;
-            oldColorPickerButton->onClickCallback = [this](UIButton*) { openZenityColorPicker(); };
+            oldColorPickerButton->onClickCallback = [this](UIButton*) { openOldWindowsColorPicker(); };
             colorModelsPanel->subWidgets.addDrawable(oldColorPickerButton);
             yNow += 35;
-        }
+#elif VSP_PLATFORM == VSP_PLATFORM_LINUX
+            if (std::filesystem::exists("/usr/bin/zenity")) {
+                UIButton* oldColorPickerButton = new UIButton("Native color picker...");
+                oldColorPickerButton->position = XY{ 5, yNow };
+                oldColorPickerButton->wxWidth = 210;
+                oldColorPickerButton->onClickCallback = [this](UIButton*) { openZenityColorPicker(); };
+                colorModelsPanel->subWidgets.addDrawable(oldColorPickerButton);
+                yNow += 35;
+            }
 #endif
+        }
     }
 
-    //-----------------
-    //| Palettes tab
-    palettePanel = new ScrollingPanel();
-    palettePanel->position = XY{ 0,5 };
-    palettePanel->bgColor = Fill::Solid(0x40000000);
-    palettePanel->scrollHorizontally = false;
-    palettePanel->scrollVertically = true;
-    palettePanel->wxWidth = 370;
-    palettePanel->wxHeight = 270;
-    palettePanel->scale(g_config.uiScale);
-    reloadColorLists();
-    colorModeTabs->tabs[2].add(palettePanel);
+    if (!g_config.simpleMode) {
+        //-----------------
+        //| Palettes tab
+        palettePanel = new ScrollingPanel();
+        palettePanel->position = XY{ 0,5 };
+        palettePanel->bgColor = Fill::Solid(0x40000000);
+        palettePanel->scrollHorizontally = false;
+        palettePanel->scrollVertically = true;
+        palettePanel->wxWidth = 370;
+        palettePanel->wxHeight = 270;
+        palettePanel->scale(g_config.uiScale);
+        reloadColorLists();
+        colorModeTabs->tabs[2].add(palettePanel);
+    }
 
-    //-----------------
-    //| Mix tab
 
-    mix1Input = new UIColorInputField();
-    mix1Input->button->wxWidth = 100;
-    mix1Input->onColorChangedCallback = [this](UIColorInputField* uic, u32 c) {
-        colorUpdatedFromMixInput();
-    };
+    if (!g_config.simpleMode) {
+        //-----------------
+        //| Mix tab
 
-    UIStackPanel* mxAsp = UIStackPanel::Vertical(4, {
-        new UILabel("A"),
-        mix1Input
-    });
+        mix1Input = new UIColorInputField();
+        mix1Input->button->wxWidth = 100;
+        mix1Input->onColorChangedCallback = [this](UIColorInputField* uic, u32 c) {
+            colorUpdatedFromMixInput();
+            };
 
-    mix2Input = new UIColorInputField();
-    mix2Input->button->wxWidth = 100;
-    mix2Input->onColorChangedCallback = [this](UIColorInputField* uic, u32 c) {
-        colorUpdatedFromMixInput();
-    };
+        UIStackPanel* mxAsp = UIStackPanel::Vertical(4, {
+            new UILabel("A"),
+            mix1Input
+            });
 
-    UIStackPanel* mxBsp = UIStackPanel::Vertical(4, {
-        new UILabel("B"),
-        mix2Input,
-        new UICheckbox("Lock", &this->lockMix2)
-    });
-    mxBsp->position = { 200, 25 };
+        mix2Input = new UIColorInputField();
+        mix2Input->button->wxWidth = 100;
+        mix2Input->onColorChangedCallback = [this](UIColorInputField* uic, u32 c) {
+            colorUpdatedFromMixInput();
+            };
 
-    colorModeTabs->tabs[3].add(UIStackPanel::Horizontal(10, {
-        mxAsp, UIStackPanel::Vertical(0, {Panel::Space(1,10), new UILabel("+",{}, 22)}), mxBsp
-    }, {20,25}));
+        UIStackPanel* mxBsp = UIStackPanel::Vertical(4, {
+            new UILabel("B"),
+            mix2Input,
+            new UICheckbox("Lock", &this->lockMix2)
+            });
+        mxBsp->position = { 200, 25 };
 
-    mixSlider = new UIColorSlider();
-    mixSlider->position = XY{ 40, 140 };
-    mixSlider->wxWidth = 240;
-    mixSlider->onChangeValueCallback = [this](UISlider* s, float f) {
-        colorUpdatedFromMixInput();
-    };
-    colorModeTabs->tabs[3].add(mixSlider);
+        colorModeTabs->tabs[3].add(UIStackPanel::Horizontal(10, {
+            mxAsp, UIStackPanel::Vertical(0, {Panel::Space(1,10), new UILabel("+",{}, 22)}), mxBsp
+            }, { 20,25 }));
+
+        mixSlider = new UIColorSlider();
+        mixSlider->position = XY{ 40, 140 };
+        mixSlider->wxWidth = 240;
+        mixSlider->onChangeValueCallback = [this](UISlider* s, float f) {
+            colorUpdatedFromMixInput();
+            };
+        colorModeTabs->tabs[3].add(mixSlider);
+    }
 
     //widgets outside of tabs
 
@@ -754,7 +772,7 @@ void UIColorPicker::updateUIFrom(ColorChangeSource from, std::string dontUpdateT
         updateSliderTabHSVTextboxes();
     }
 
-    if (from != MIX_SLIDER) {
+    if (from != MIX_SLIDER && mixSlider != NULL) {
         mixSlider->setValue(0,1,0);
         mix1Input->setColor(colorNowU32, false);
         if (!lockMix2) {
@@ -773,16 +791,20 @@ void UIColorPicker::updateSliderTabRGBTextboxes()
 
 void UIColorPicker::updateSliderTabHSVTextboxes()
 {
-    txtH->setText(std::to_string(currentH));
-    txtS->setText(std::to_string(currentS));
-    txtV->setText(std::to_string(currentV));
+    if (txtH != NULL) {
+        txtH->setText(std::to_string(currentH));
+        txtS->setText(std::to_string(currentS));
+        txtV->setText(std::to_string(currentV));
+    }
 }
 
 void UIColorPicker::updateSliderTabRGBSliders()
 {
-    sliderR->sliderPos = (float)(currentR / 255.0f);
-    sliderG->sliderPos = (float)(currentG / 255.0f);
-    sliderB->sliderPos = (float)(currentB / 255.0f);
+    if (sliderR != NULL) {
+        sliderR->sliderPos = (float)(currentR / 255.0f);
+        sliderG->sliderPos = (float)(currentG / 255.0f);
+        sliderB->sliderPos = (float)(currentB / 255.0f);
+    }
 }
 
 void UIColorPicker::updateVisualTabHSVPicker()
@@ -799,9 +821,11 @@ void UIColorPicker::updateVisualTabHSVPicker()
 
 void UIColorPicker::updateSliderTabHSVSliders()
 {
-    sliderH->sliderPos = (float)(currentH / 360.0f);
-    sliderS->sliderPos = (float)currentS;
-    sliderV->sliderPos = (float)currentV;
+    if (sliderH != NULL) {
+        sliderH->sliderPos = (float)(currentH / 360.0f);
+        sliderS->sliderPos = (float)currentS;
+        sliderV->sliderPos = (float)currentV;
+    }
 }
 
 void UIColorPicker::updateAllSliderColors()
@@ -828,33 +852,39 @@ void UIColorPicker::updateAllSliderColors()
         return sdlcolorToUint32(rgb2sdlcolor(hsv2rgb(c)));
     });
 
-    sliderH->colors = hueColors;
+    if (sliderH != NULL) {
+        sliderH->colors = hueColors;
 
-    sliderS->colors = { PackRGBAtoARGB(colorSMin.r * 255, colorSMin.g * 255, colorSMin.b * 255, 255),
-                       PackRGBAtoARGB(colorSMax.r * 255, colorSMax.g * 255, colorSMax.b * 255, 255) };
+        sliderS->colors = { PackRGBAtoARGB(colorSMin.r * 255, colorSMin.g * 255, colorSMin.b * 255, 255),
+                           PackRGBAtoARGB(colorSMax.r * 255, colorSMax.g * 255, colorSMax.b * 255, 255) };
 
-    sliderV->colors = { PackRGBAtoARGB(colorVMin.r * 255, colorVMin.g * 255, colorVMin.b * 255, 255),
-                       PackRGBAtoARGB(colorVMax.r * 255, colorVMax.g * 255, colorVMax.b * 255, 255) };
+        sliderV->colors = { PackRGBAtoARGB(colorVMin.r * 255, colorVMin.g * 255, colorVMin.b * 255, 255),
+                           PackRGBAtoARGB(colorVMax.r * 255, colorVMax.g * 255, colorVMax.b * 255, 255) };
+    }
 
     //rgb
-    sliderR->colors = {
-       colorNowU32 & 0x00FFFF,
-       colorNowU32 | 0xFF0000
-    };
-    sliderG->colors = {
-        colorNowU32 & 0xFF00FF,
-        colorNowU32 | 0x00FF00
-    };
-    sliderB->colors = {
-        colorNowU32 & 0xFFFF00,
-        colorNowU32 | 0x0000FF
-    };
+    if (sliderR != NULL) {
+        sliderR->colors = {
+           colorNowU32 & 0x00FFFF,
+           colorNowU32 | 0xFF0000
+        };
+        sliderG->colors = {
+            colorNowU32 & 0xFF00FF,
+            colorNowU32 | 0x00FF00
+        };
+        sliderB->colors = {
+            colorNowU32 & 0xFFFF00,
+            colorNowU32 | 0x0000FF
+        };
+    }
 
     //mix
-    mixSlider->colors = {
-        modAlpha(mix1Input->getColor(), 255),
-        modAlpha(mix2Input->getColor(), 255)
-    };
+    if (mixSlider != NULL) {
+        mixSlider->colors = {
+            modAlpha(mix1Input->getColor(), 255),
+            modAlpha(mix2Input->getColor(), 255)
+        };
+    }
 }
 
 #if VSP_PLATFORM == VSP_PLATFORM_WIN32

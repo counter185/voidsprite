@@ -92,21 +92,23 @@ EditorBrushPicker::EditorBrushPicker(MainEditor* caller) {
     XY currentSection = { 0,0 };
     int horizontalToolsPerSection = 4;
 
+    int numBrushes = 0;
     std::map<u16, std::vector<std::pair<int, BaseBrush*>>> sectionMap;
     for (int x = 0; x < g_brushes.size(); x++) {
         BaseBrush* brush = g_brushes[x];
+        if (!brush->showInSimpleMode() && g_config.simpleMode) {
+            continue;
+        }
         XY sec = brush->getSection();
         u16 sectionCode = (sec.x << 8) + sec.y;
-        sectionMap[sectionCode].push_back({ x, brush });
+        sectionMap[sectionCode].push_back({ numBrushes++, brush });
     }
-    brushButtons.resize(g_brushes.size());
+    brushButtons.clear();
 
     int i = 0;
     int buttonXSpace = 30 * sc;
     for (auto& section : sectionMap) {
-        for (auto& indexAndBrush : section.second) {
-            int toolIndex = indexAndBrush.first;
-            BaseBrush* brush = indexAndBrush.second;
+        for (auto& [toolIndex, brush] : section.second) {
 
             UIButton* newBtn = new UIButton();
             XY nextSection = brush->getSection();
@@ -136,8 +138,11 @@ EditorBrushPicker::EditorBrushPicker(MainEditor* caller) {
             newBtn->wxWidth = 26 * sc;
             newBtn->wxHeight = 26 * sc;
             newBtn->colorBorder = brush->overrideRightClick() ? SDL_Color{ 0x00,0xae,0xff,0x80 } : SDL_Color{ 0xff, 0xff, 0xff, 0x50 };
-            newBtn->setCallbackListener(100 + toolIndex, this);
-            brushButtons[toolIndex] = newBtn;
+            newBtn->onClickCallback = [this, brush](UIButton* b) {
+                this->caller->setActiveBrush(brush);
+                updateActiveBrushButton(brush);
+            };
+            brushButtons.push_back({ brush, newBtn });
             brushPanel->subWidgets.addDrawable(newBtn);
         }
     }
@@ -204,33 +209,20 @@ void EditorBrushPicker::eventButtonPressed(int evt_id)
         caller->invertPattern = !caller->invertPattern;
         editorInvPatternBtn->fill = caller->invertPattern ? Fill::Gradient(0xD0000000, 0xD0000000, 0x40FFFFFF, 0x40FFFFFF) : Fill::Solid(0xD0000000);
     }
-    else if (evt_id >= 100) {
-        caller->setActiveBrush(g_brushes[evt_id - 100]);
-        updateActiveBrushButton(evt_id - 100);
-    }
 }
 
-void EditorBrushPicker::updateActiveBrushButton(int id)
-{
-    for (UIButton*& bbtn : brushButtons) {
-        bool hasRightClickAction = g_brushes[bbtn->callback_id - 100]->overrideRightClick();
-        bbtn->fill = hasRightClickAction ? Fill::Gradient(0xD0000000, 0xD0000000, 0xD0000000, 0xD000AEFF)
-                                         : Fill::Gradient(0xD0000000, 0xD0000000, 0xD0000000, 0xD0505050);
-    }
-    if (id >= 0) {
-        brushButtons[id]->fill = Fill::Gradient(0x80FFFFFF, 0x40FFFFFF, 0x40FFFFFF, g_brushes[id]->overrideRightClick() ? 0xD000AEFF : 0x40000000); //SDL_Color{ 0xff,0xff,0xff,0x40 };
-    }
-}
 
 void EditorBrushPicker::updateActiveBrushButton(BaseBrush* id)
 {
-    for (int x = 0; x < g_brushes.size(); x++) {
-        if (g_brushes[x] == id) {
-            updateActiveBrushButton(x);
-            return;
+    for (auto& [brush, btn] : brushButtons) {
+        bool hasRightClickAction = brush->overrideRightClick();
+        btn->fill = hasRightClickAction ? Fill::Gradient(0xD0000000, 0xD0000000, 0xD0000000, 0xD000AEFF)
+            : Fill::Gradient(0xD0000000, 0xD0000000, 0xD0000000, 0xD0505050);
+
+        if (id == brush) {
+            btn->fill = Fill::Gradient(0x80FFFFFF, 0x40FFFFFF, 0x40FFFFFF, brush->overrideRightClick() ? 0xD000AEFF : 0x40000000);
         }
     }
-    updateActiveBrushButton(-1);
 }
 
 void EditorBrushPicker::updateActivePatternButton()

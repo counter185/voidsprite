@@ -154,7 +154,7 @@ void platformDeinit() {
         }
     }
     if (ipcThread != NULL) {
-        TerminateThread(ipcThread->native_handle(), 0);
+        TerminateThread((HANDLE)ipcThread->native_handle(), 0);
     }
 }
 

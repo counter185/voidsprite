@@ -5,6 +5,7 @@ class Brush1x1ArcX :
 {
 	std::string getName() override { return TL("vsp.brush.squarepixelarcx"); }
 	std::string getIconPath() override { return "brush_px1x1arcx.png"; }
+	bool showInSimpleMode() override { return false; }
 	void clickPress(MainEditor* editor, XY pos) override;
 	void clickDrag(MainEditor* editor, XY from, XY to) override;
 	void clickRelease(MainEditor* editor, XY pos) override {}

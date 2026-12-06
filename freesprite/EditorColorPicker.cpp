@@ -34,29 +34,31 @@ EditorColorPicker::EditorColorPicker(MainEditor* c) : callerColorList(c) {
     eraserButton->onClickCallback = [this](UIButton* btn) { _toggleEraser(); };
     wxsTarget().addDrawable(eraserButton);
 
-    UINumberInputField* alphaInput = new UINumberInputField((int*)&c->pickedAlpha);
-    alphaInput->position = { 230, 350 };
-    alphaInput->wxWidth = g_fnt->StatStringDimensions("888_").x + 4;
-    alphaInput->textColor = SDL_Color{255, 255, 255, 255};
-    alphaInput->tooltip = "Alpha (transparency)";
-    alphaInput->validateFunction = [](int v) { return v >= 0 && v <= 255; };
-    alphaInput->valueUpdatedCallback = [this](int newVal) {
-        updateAlphaSlider();
-    };
-    wxsTarget().addDrawable(alphaInput);
+    if (!g_config.simpleMode) {
+        UINumberInputField* alphaInput = new UINumberInputField((int*)&c->pickedAlpha);
+        alphaInput->position = { 230, 350 };
+        alphaInput->wxWidth = g_fnt->StatStringDimensions("888_").x + 4;
+        alphaInput->textColor = SDL_Color{ 255, 255, 255, 255 };
+        alphaInput->tooltip = "Alpha (transparency)";
+        alphaInput->validateFunction = [](int v) { return v >= 0 && v <= 255; };
+        alphaInput->valueUpdatedCallback = [this](int newVal) {
+            updateAlphaSlider();
+            };
+        wxsTarget().addDrawable(alphaInput);
 
-    alphaSlider = new UIColorSlider();
-    alphaSlider->colors = { 0xFFFFFFFF, 0x00FFFFFF };
-    alphaSlider->allowAlpha = true;
-    alphaSlider->verticalSlider = true;
-    alphaSlider->position = g_config.hueWheelInsteadOfSlider ? XY{320, 0} : XY{ 320, 40 };
-    alphaSlider->wxWidth = 30;
-    alphaSlider->wxHeight = g_config.hueWheelInsteadOfSlider ? 240 : 200;
-    updateAlphaSlider();
-    alphaSlider->onChangeValueCallback = [this](UISlider* s, float v) {
-        caller->pickedAlpha = (u8)(v * 255);
-    };
-    wColorPicker->colorTabs->tabs[0].add(alphaSlider);
+        alphaSlider = new UIColorSlider();
+        alphaSlider->colors = { 0xFFFFFFFF, 0x00FFFFFF };
+        alphaSlider->allowAlpha = true;
+        alphaSlider->verticalSlider = true;
+        alphaSlider->position = g_config.hueWheelInsteadOfSlider ? XY{ 320, 0 } : XY{ 320, 40 };
+        alphaSlider->wxWidth = 30;
+        alphaSlider->wxHeight = g_config.hueWheelInsteadOfSlider ? 240 : 200;
+        updateAlphaSlider();
+        alphaSlider->onChangeValueCallback = [this](UISlider* s, float v) {
+            caller->pickedAlpha = (u8)(v * 255);
+        };
+        wColorPicker->colorTabs->tabs[0].add(alphaSlider);
+    }
 
     wColorPicker->onColorChangedCallback = [this](UIColorPicker* from, u32 col) {
         caller->pickedColor = col;
@@ -132,7 +134,9 @@ void EditorColorPicker::setColorRGB(u32 color) {
 
 void EditorColorPicker::updateAlphaSlider()
 {
-    alphaSlider->setValue(0, 255, caller->pickedAlpha);
+    if (alphaSlider != NULL) {
+        alphaSlider->setValue(0, 255, caller->pickedAlpha);
+    }
 }
 
 void EditorColorPicker::reloadColorLists() {

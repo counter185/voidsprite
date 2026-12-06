@@ -19,7 +19,7 @@ public:
 	UIButton* editorAdditivePatternBtn;
 	PanelUserInteractable* patternMenuPanel;
 	ScrollingPanel* patternMenu;
-	std::vector<UIButton*> brushButtons;
+	std::vector<std::pair<BaseBrush*, UIButton*>> brushButtons;
 	std::vector<UIButton*> patternButtons;
 
 	EditorBrushPicker(MainEditor* caller);
@@ -27,8 +27,7 @@ public:
 	void render(XY position) override;
 
 	void eventButtonPressed(int evt_id) override;
-
-	void updateActiveBrushButton(int id);
+	
 	void updateActiveBrushButton(BaseBrush* id);
 	void updateActivePatternButton();
 };

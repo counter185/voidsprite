@@ -13,6 +13,7 @@ class BrushBezierLine :
     std::string getName() override { return "Bezier Line"; };
     std::string getTooltip() override { return "Place and move control points with Mouse Left.\nDraw line with Mouse Right."; }
     std::string getIconPath() override { return "brush_bezierline.png"; }
+    bool showInSimpleMode() override { return false; }
     std::map<std::string, BrushProperty> getProperties() override
     {
         return {

@@ -18,6 +18,7 @@ class Brush9SegmentRect :
     std::string getTooltip() override { return "Mouse Right to select a 9-segment pattern.\nSelect a rectangle with Mouse Left to place it."; }
     std::string getIconPath() override { return "brush_9srect.png"; }
     XY getSection() override { return XY{ 0,2 }; }
+    bool showInSimpleMode() override { return false; }
 
     bool overrideRightClick() override { return true; }
     void clickPress(MainEditor* editor, XY pos) override;

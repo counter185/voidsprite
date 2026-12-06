@@ -286,6 +286,7 @@ PopupGlobalConfig::PopupGlobalConfig()
     editorSettingsPanel->subWidgets.addDrawable(tabEditorStack);
 
 
+    tabEditorStack->addWidgetNoRecalc(optionCheckbox("Simple mode", "Advanced and less commonly-used features will be hidden to reduce visual clutter.\nEditor restart required to fully apply", &g_config.simpleMode));
     tabEditorStack->addWidgetNoRecalc(optionCheckbox(TL("vsp.config.opt.startrowcolidxat1"), "", &g_config.rowColIndexesStartAt1));
     tabEditorStack->addWidgetNoRecalc(optionCheckbox(TL("vsp.config.opt.altscrolling"), "", &g_config.scrollWithTouchpad));
 

@@ -39,6 +39,7 @@ public:
     std::string getTooltip() override { return TL("vsp.brush.raycastfill.desc"); }
     std::string getIconPath() override { return "brush_raycastfill.png"; }
     bool overrideRightClick() override { return false; }
+    bool showInSimpleMode() override { return false; }
     std::map<std::string, BrushProperty> getProperties() override
     {
         return {

@@ -44,6 +44,7 @@ std::vector<ConfigBoolOption> getBoolOptions() {
         {"showFeaturedUGC", &g_config.showFeaturedUGC},
         {"editorShowGitRepo", &g_config.editorShowGitRepo},
         {"editorAlwaysOpenTouchPanel", &g_config.editorAlwaysOpenTouchPanel},
+        {"simpleMode", &g_config.simpleMode},
         {"debug.testLocalization", &g_debugConfig.debugTestLocalization }
     };
 }

@@ -1740,7 +1740,7 @@ void MainEditor::makeActionBar()
     zoominButton->wxWidth = actionBarButtonSize;
     zoominButton->wxHeight = actionBarButtonSize;
 
-    if (!isPalettized) {
+    if (!isPalettized && !g_config.simpleMode) {
         std::vector<std::string> blendModes;
         for (auto& op : blendOperations) {
             blendModes.push_back(TL(op.nameTLKey));

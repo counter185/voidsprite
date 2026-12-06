@@ -49,6 +49,7 @@ class Brush1x1Burst : public BaseBrush
     std::string getName() override { return TL("vsp.brush.squarepixelburst"); }
     std::string getTooltip() override { return TL("vsp.brush.squarepixelburst.desc"); }
     std::string getIconPath() override { return "brush_px1x1burst.png"; }
+    bool showInSimpleMode() override { return false; }
     void clickPress(MainEditor* editor, XY pos) override;
     void clickDrag(MainEditor* editor, XY from, XY to) override;
     void clickRelease(MainEditor* editor, XY pos) override;

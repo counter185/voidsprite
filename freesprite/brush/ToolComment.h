@@ -14,6 +14,7 @@ public:
     std::string getName() override { return TL("vsp.brush.comment"); }
     std::string getTooltip() override { return TL("vsp.brush.comment.desc"); }
     XY getSection() override { return XY{ 1,1 }; }
+    bool showInSimpleMode() override { return false; }
 
     void clickPress(MainEditor* editor, XY pos) override;
     void eventTextInputConfirm(int evt_id, std::string data) override;

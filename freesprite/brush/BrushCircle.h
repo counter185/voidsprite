@@ -38,6 +38,7 @@ public:
     std::string getIconPath() override { return "brush_1pxarccircle.png"; }
     std::map<std::string, BrushProperty> getProperties() override { return {}; }
     XY getSection() override { return XY{ 1,2 }; }
+    bool showInSimpleMode() override { return false; }
 
     void clickPress(MainEditor* editor, XY pos) override;
     void clickRelease(MainEditor* editor, XY pos) override;

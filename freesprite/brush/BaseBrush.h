@@ -33,6 +33,7 @@ public:
     virtual std::string getTooltip() { return ""; }
     virtual XY getSection() { return XY{ 0,0 }; }
     virtual std::map<std::string, BrushProperty> getProperties() { return {}; }
+    virtual bool showInSimpleMode() { return true; }
 
     virtual void mouseMotion(MainEditor* editor, XY pos) {
         lastMouseMotionPos = pos;

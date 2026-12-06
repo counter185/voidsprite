@@ -15,6 +15,7 @@ class ToolGuideline :
     std::string getName() override { return TL("vsp.brush.guideline"); }
     std::string getTooltip() override { return TL("vsp.brush.guideline.desc"); }
     XY getSection() override { return XY{ 1,1 }; }
+    bool showInSimpleMode() override { return false; }
 
     bool isReadOnly() override { return true; }
     bool wantDoublePosPrecision() override { return true; }

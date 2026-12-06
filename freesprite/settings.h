@@ -61,6 +61,7 @@ public:
     int lineSnapMaxAspect = 8;
     bool editorAlwaysOpenTouchPanel = false;
     double uiScale = 1.0;
+    bool simpleMode = false;
 
     std::vector<std::string> lastOpenFiles;
     std::vector<std::string> favExportFormats;
