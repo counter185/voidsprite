@@ -94,22 +94,26 @@ void EditorColorPicker::_toggleEraser() {
 }
 
 void EditorColorPicker::updatePanelColors() {
-    double minValue = g_config.acrylicPanels ? 0.01 : 0.1;
-    double minValue2 = g_config.acrylicPanels ? 0.005 : 0.05;
+    static bool colorBGEnabled = visualConfigValue("maineditor/colorpicker/bg_autocolor") == "1";
+    if (colorBGEnabled) {
 
-    u32 devalColor = sdlcolorToUint32(rgb2sdlcolor(hsv2rgb(hsv{ wColorPicker->currentH, wColorPicker->currentS, dxmax(wColorPicker->currentV / 6, minValue) })));
-    u32 devalColor2 = sdlcolorToUint32(rgb2sdlcolor(hsv2rgb(hsv{ wColorPicker->currentH, wColorPicker->currentS, dxmax(wColorPicker->currentV / 18, minValue2) })));
-    //devalColor.a = devalColor2.a = focused ? 0xaf : 0x90;
-    SDL_Color valCol = rgb2sdlcolor(hsv2rgb(hsv{ wColorPicker->currentH, wColorPicker->currentS, dxmin(wColorPicker->currentV + 0.4, 1.0) }));
+        double minValue = g_config.acrylicPanels ? 0.01 : 0.1;
+        double minValue2 = g_config.acrylicPanels ? 0.005 : 0.05;
 
-    fillFocused = Fill::Gradient(modAlpha(devalColor2, 0xaf), modAlpha(devalColor, 0xaf), modAlpha(devalColor, 0xaf), modAlpha(devalColor, 0xaf));
-    fillUnfocused = Fill::Gradient(modAlpha(devalColor2, 0x90), modAlpha(devalColor, 0x90), modAlpha(devalColor, 0x90), modAlpha(devalColor, 0x90));
+        u32 devalColor = sdlcolorToUint32(rgb2sdlcolor(hsv2rgb(hsv{ wColorPicker->currentH, wColorPicker->currentS, dxmax(wColorPicker->currentV / 6, minValue) })));
+        u32 devalColor2 = sdlcolorToUint32(rgb2sdlcolor(hsv2rgb(hsv{ wColorPicker->currentH, wColorPicker->currentS, dxmax(wColorPicker->currentV / 18, minValue2) })));
+        //devalColor.a = devalColor2.a = focused ? 0xaf : 0x90;
+        SDL_Color valCol = rgb2sdlcolor(hsv2rgb(hsv{ wColorPicker->currentH, wColorPicker->currentS, dxmin(wColorPicker->currentV + 0.4, 1.0) }));
 
-    borderColor = modAlpha(sdlcolorToUint32(valCol), 0x30);
+        fillFocused = Fill::Gradient(modAlpha(devalColor2, 0xaf), modAlpha(devalColor, 0xaf), modAlpha(devalColor, 0xaf), modAlpha(devalColor, 0xaf));
+        fillUnfocused = Fill::Gradient(modAlpha(devalColor2, 0x90), modAlpha(devalColor, 0x90), modAlpha(devalColor, 0x90), modAlpha(devalColor, 0x90));
 
-    focusBorderLightup = 1.0;
+        borderColor = modAlpha(sdlcolorToUint32(valCol), 0x30);
 
-    focusBorderColor = valCol;
+        focusBorderLightup = 1.0;
+
+        focusBorderColor = valCol;
+    }
 }
 
 void EditorColorPicker::setEraserMode(bool state)

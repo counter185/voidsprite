@@ -6,9 +6,9 @@
 #include "ScrollingPanel.h"
 #include "UILayerButton.h"
 #include "maineditor.h"
-#include "Panel.h"
 #include "UISlider.h"
 #include "UILabel.h"
+#include "UIStackPanel.h"
 
 EditorLayerPicker::EditorLayerPicker(MainEditor* editor) {
     caller = editor;
@@ -22,55 +22,47 @@ EditorLayerPicker::EditorLayerPicker(MainEditor* editor) {
     setupResizable({250, 150}, RESIZE_VERTICALLY);
 
     UIButton* addBtn = new UIButton();
-    addBtn->position = { 5, 30 };
     //addBtn->text = "+";
     addBtn->wxWidth = 30;
     addBtn->icon = g_iconLayerAdd;
     addBtn->tooltip = "New layer";
     addBtn->onClickCallback = [this](UIButton*) { caller->newLayer(); updateLayers(); };
-    wxsTarget().addDrawable(addBtn);
 
     UIButton* removeBtn = new UIButton();
-    removeBtn->position = { addBtn->wxWidth + 5 + 5, 30 };
     //removeBtn->text = "-";
     removeBtn->wxWidth = 30;
     removeBtn->icon = g_iconLayerDelete;
     removeBtn->tooltip = "Delete layer";
     removeBtn->onClickCallback = [this](UIButton*) { caller->deleteLayer(caller->selLayer); updateLayers(); };
-    wxsTarget().addDrawable(removeBtn);
 
     UIButton* upBtn = new UIButton();
-    upBtn->position = { addBtn->wxWidth + removeBtn->wxWidth + 5 + 5 + 5, 30 };
     upBtn->wxWidth = 30;
     upBtn->icon = g_iconLayerUp;
     upBtn->tooltip = "Move layer up";
     upBtn->onClickCallback = [this](UIButton*) { caller->moveLayerUp(caller->selLayer); updateLayers(); };
-    wxsTarget().addDrawable(upBtn);
 
     UIButton* downBtn = new UIButton();
-    downBtn->position = { addBtn->wxWidth + removeBtn->wxWidth + upBtn->wxWidth + 5 + 5 + 5 + 5, 30 };
     downBtn->wxWidth = 30;
     downBtn->icon = g_iconLayerDown;
     downBtn->tooltip = "Move layer down";
     downBtn->onClickCallback = [this](UIButton*) { caller->moveLayerDown(caller->selLayer); updateLayers(); };
-    wxsTarget().addDrawable(downBtn);
 
     UIButton* mergeDownBtn = new UIButton();
-    mergeDownBtn->position = { addBtn->wxWidth + removeBtn->wxWidth + upBtn->wxWidth + downBtn->wxWidth + 5 + 5 + 5 + 5 + 5, 30 };
     //mergeDownBtn->text = "Mrg";
     mergeDownBtn->wxWidth = 30;
     mergeDownBtn->icon = g_iconLayerDownMerge;
     mergeDownBtn->tooltip = "Merge down";
     mergeDownBtn->onClickCallback = [this](UIButton*) { caller->mergeLayerDown(caller->selLayer); updateLayers(); };
-    wxsTarget().addDrawable(mergeDownBtn);
 
     UIButton* duplicateBtn = new UIButton();
-    duplicateBtn->position = { addBtn->wxWidth + removeBtn->wxWidth + upBtn->wxWidth + downBtn->wxWidth + mergeDownBtn->wxWidth + 5 + 5 + 5 + 5 + 5 + 5, 30 };
     duplicateBtn->wxWidth = 30;
     duplicateBtn->icon = g_iconLayerDuplicate;
     duplicateBtn->tooltip = "Duplicate layer";
     duplicateBtn->onClickCallback = [this](UIButton*) { caller->duplicateLayer(caller->selLayer); updateLayers(); };
-    wxsTarget().addDrawable(duplicateBtn);
+
+    wxsTarget().addDrawable(UIStackPanel::Horizontal(5, {
+        addBtn, removeBtn, upBtn, downBtn, mergeDownBtn, duplicateBtn
+    }, {5, 30}));
 
     UILabel* opacityLabel = new UILabel(TL("vsp.cmn.opacity"));
     opacityLabel->position = { 7, 67 };
@@ -131,6 +123,9 @@ void EditorLayerPicker::eventGeneric(int evt_id, int data1, int data2)
     }
     else if (data1 == LAYEREVENT_VARIANT_RENAME) {
         caller->layer_promptRenameVariant(caller->getLayerStack()[evt_id], data2);
+    }
+    else if (data1 == LAYEREVENT_VARIANT_COMPARE) {
+        caller->layer_compareVariant(caller->getLayerStack()[evt_id], data2);
     }
     updateLayers();
 }

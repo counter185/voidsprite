@@ -21,8 +21,8 @@ public:
     bool scrollVertically = true;
     bool scrollHorizontally = true;
     XY scrollOffset = XY{ 0,0 };
-    Fill bgColor = Fill::Solid(0xe0000000);
-    u32 innerBorderColor = 0x20FFFFFF;
+    Fill bgColor = visualConfigFill("ui/scrollpanel/bg");
+    u32 innerBorderColor = visualConfigHexU32("ui/scrollpanel/border");
     bool clipElementsToSize = true;
 
     ScrollingPanel() {

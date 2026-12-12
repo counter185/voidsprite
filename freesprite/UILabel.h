@@ -10,10 +10,14 @@ protected:
     bool cachedSizeValid = false;
 public:
     int fontsize = 18;
-    SDL_Color color = { 255, 255, 255, 255 };
+    SDL_Color color = visualConfigColor("ui/label/color");
     
     UILabel() {}
-    UILabel(std::string t, XY pos = { 0,0 }, int size = 18, u32 color = 0xFFFFFFFF) 
+    UILabel(std::string t, XY pos = { 0,0 }, int size = 18) 
+        : text(t), fontsize(size)  { 
+        this->position = pos; 
+    }
+    UILabel(std::string t, XY pos, int size, u32 color) 
         : text(t), fontsize(size), color(uint32ToSDLColor(color))  { 
         this->position = pos; 
     }

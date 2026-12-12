@@ -3123,7 +3123,9 @@ void MainEditor::setAltBG(bool useAltBG)
 
 SDL_Color MainEditor::getAccentColor() 
 {
-    return usingAltBG() ? SDL_Color{ 0,0,0,255 } : SDL_Color{ 255,255,255,255 };
+    static SDL_Color accentMain = visualConfigColor("maineditor/accent");
+    static SDL_Color accentAlt = visualConfigColor("maineditor/accent_alt");
+    return usingAltBG() ? accentAlt : accentMain;
 }
 
 bool MainEditor::tryAddReference(PlatformNativePathString path)
@@ -3433,6 +3435,29 @@ void MainEditor::layer_switchVariant(Layer* layer, int variantIndex)
         if (layer == getCurrentLayer()) {
             variantSwitchTimer.start();
             lastVariantSwitchWasRight = vidxNow < variantIndex;
+        }
+    }
+}
+
+void MainEditor::layer_compareVariant(Layer* layer, int variantIndex)
+{
+    if (layer != NULL) {
+        if (layer->currentLayerVariant != variantIndex) {
+            if (layer->layerData.size() > layer->currentLayerVariant && layer->layerData.size() > variantIndex) {
+                bool cmp = memcmp(layer->pixels8(), layer->layerData[variantIndex].pixelData, 4ULL * layer->w * layer->h) == 0;
+                g_addNotification(Notification(
+                    cmp ? "Pixel data is the same as the active variant." : "Pixel data differs from the active variant.",
+                    "",
+                    5000,
+                    NULL,
+                    cmp ? SDL_Color{ 0xD9,0xFF,0xBA,255 } : SDL_Color{ 0xFF,0xBA,0xBA,255 }));
+            }
+            else {
+                logerr(frmt("trying to compare non-existent variant ({} to {})", layer->currentLayerVariant, variantIndex));
+            }
+        }
+        else {
+            g_addNotification(ErrorNotification(TL("vsp.cmn.error"), "Switch the active variant to compare."));
         }
     }
 }

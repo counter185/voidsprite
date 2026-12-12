@@ -301,7 +301,7 @@ PopupGlobalConfig::PopupGlobalConfig()
     tabEditorStack->addWidgetNoRecalc(optionCheckbox(TL("vsp.config.opt.alwaysopentouchpanel"), TL("vsp.config.opt.alwaysopentouchpanel.desc"), &g_config.editorAlwaysOpenTouchPanel));
 
     UILabel* lbl2 = new UILabel(TL("vsp.config.hint.recoveryautosaves"), {}, 14);
-    lbl2->color = { 255,255,255,0xa0 };
+    lbl2->color.a = 0xa0;
     tabEditorStack->addWidgetNoRecalc(UIStackPanel::Vertical(0, {
         optionNumberInput(TL("vsp.config.opt.recoveryautosavetime"), "", &g_config.autosaveInterval, 0, 7200), 
         lbl2
@@ -404,7 +404,7 @@ PopupGlobalConfig::PopupGlobalConfig()
             UILabel* authors = new UILabel(frmt("by {}", pluginInfo.authors));
             authors->position = xyAdd(lbl->calcEndpoint(), {10, 0});
             authors->fontsize = 16;
-            authors->color = { 255,255,255,0x80 };
+            authors->color.a = 0x80;
             pluginsPanel->subWidgets.addDrawable(authors);
 
             UILabel* desc = new UILabel(pluginInfo.description, posInPanel);

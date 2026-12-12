@@ -32,7 +32,7 @@ private:
     bool processResize(SDL_Event evt);
     bool PointInResizeRange(XY pos);
 protected:
-    SDL_Color focusBorderColor = { 255,255,255,255 };
+    SDL_Color focusBorderColor = visualConfigColor("ui/panel/focusborder");
     double focusBorderLightup = 0.0;
 
     bool collapsed = false;

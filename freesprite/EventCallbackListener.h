@@ -71,6 +71,7 @@ struct UIDoubleSliderBounds {
 #define LAYEREVENT_VARIANT_DUPLICATE 8
 #define LAYEREVENT_SETTAG 9
 #define LAYEREVENT_VARIANT_RENAME 10
+#define LAYEREVENT_VARIANT_COMPARE 11
 
 //get rid of this whole system somehow
 // (maybe only leave it for async ops like file popups)

@@ -35,8 +35,8 @@ ScreenWideNavBar::ScreenWideNavBar(BaseScreen* caller, std::map<SDL_Scancode, Na
         UIButton* sectionButton = new UIButton();
         sectionButton->position = { x, 1 };
         sectionButton->text = keyBinds[editorSection].name;
-        sectionButton->fill = Fill::Gradient(0x70424242, 0x70424242, 0x70000000, 0x70000000);
-        sectionButton->colorTextFocused = sectionButton->colorTextUnfocused = SDL_Color{ 255,255,255,0xd0 };
+        sectionButton->fill = visualConfigFill("navbar/button/bg");
+        sectionButton->colorTextFocused = sectionButton->colorTextUnfocused;
         sectionButton->wxWidth = xDist - 10;
         sectionButton->wxHeight = wxHeight - 1;
         if (keyBinds[editorSection].icon != NULL) {

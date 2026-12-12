@@ -22,10 +22,9 @@ public:
     int fontSize = 18;
     
     Fill fill = FILL_BUTTON_CHECKED_DEFAULT;
-    SDL_Color colorTextFocused = SDL_Color{ 255,255,255,0xff };
-    SDL_Color colorTextUnfocused = SDL_Color{ 255,255,255,0xd0 };
-
-    SDL_Color colorBorder = SDL_Color{ 0xff,0xff,0xff,0x30 };
+    SDL_Color colorTextFocused = visualConfigColor("ui/button/text_focused");
+    SDL_Color colorTextUnfocused = visualConfigColor("ui/button/text_unfocused");
+    SDL_Color colorBorder = visualConfigColor("ui/button/border");
 
     Timer64 lastClick;
 

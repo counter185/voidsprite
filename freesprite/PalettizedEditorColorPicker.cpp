@@ -127,22 +127,25 @@ void PalettizedEditorColorPicker::updateEraserButton() {
 }
 
 void PalettizedEditorColorPicker::updatePanelColors() {
-    u32 colorNow = (caller->pickedPaletteIndex == -1 || caller->pickedPaletteIndex >= caller->palette.size()) ? 0x00000000 : caller->palette[caller->pickedPaletteIndex];
-    SDL_Color colorNowB = { (colorNow >> 16) & 0xff, (colorNow >> 8) & 0xff, colorNow & 0xff, (colorNow >> 24) & 0xff };
-    hsv colorNowHSV = rgb2hsv({colorNowB.r / 255.0, colorNowB.g / 255.0, colorNowB.b / 255.0});
-    SDL_Color valCol = rgb2sdlcolor(hsv2rgb(hsv{ colorNowHSV.h, colorNowHSV.s, dxmin(colorNowHSV.v + 0.4, 1.0) }));
+    static bool colorBGEnabled = visualConfigValue("maineditor/colorpicker/bg_autocolor") == "1";
+    if (colorBGEnabled) {
+        u32 colorNow = (caller->pickedPaletteIndex == -1 || caller->pickedPaletteIndex >= caller->palette.size()) ? 0x00000000 : caller->palette[caller->pickedPaletteIndex];
+        SDL_Color colorNowB = { (colorNow >> 16) & 0xff, (colorNow >> 8) & 0xff, colorNow & 0xff, (colorNow >> 24) & 0xff };
+        hsv colorNowHSV = rgb2hsv({ colorNowB.r / 255.0, colorNowB.g / 255.0, colorNowB.b / 255.0 });
+        SDL_Color valCol = rgb2sdlcolor(hsv2rgb(hsv{ colorNowHSV.h, colorNowHSV.s, dxmin(colorNowHSV.v + 0.4, 1.0) }));
 
-    u32 devalColor =  sdlcolorToUint32(rgb2sdlcolor(hsv2rgb(hsv{ colorNowHSV.h, colorNowHSV.s, dxmax(colorNowHSV.v / 6, 0.1) })));
-    u32 devalColor2 = sdlcolorToUint32(rgb2sdlcolor(hsv2rgb(hsv{ colorNowHSV.h, colorNowHSV.s, dxmax(colorNowHSV.v / 18, 0.05) })));
+        u32 devalColor = sdlcolorToUint32(rgb2sdlcolor(hsv2rgb(hsv{ colorNowHSV.h, colorNowHSV.s, dxmax(colorNowHSV.v / 6, 0.1) })));
+        u32 devalColor2 = sdlcolorToUint32(rgb2sdlcolor(hsv2rgb(hsv{ colorNowHSV.h, colorNowHSV.s, dxmax(colorNowHSV.v / 18, 0.05) })));
 
-    fillFocused = Fill::Gradient(modAlpha(devalColor2, 0xaf), modAlpha(devalColor, 0xaf), modAlpha(devalColor, 0xaf), modAlpha(devalColor, 0xaf));
-    fillUnfocused = Fill::Gradient(modAlpha(devalColor2, 0x90), modAlpha(devalColor, 0x90), modAlpha(devalColor, 0x90), modAlpha(devalColor, 0x90));
+        fillFocused = Fill::Gradient(modAlpha(devalColor2, 0xaf), modAlpha(devalColor, 0xaf), modAlpha(devalColor, 0xaf), modAlpha(devalColor, 0xaf));
+        fillUnfocused = Fill::Gradient(modAlpha(devalColor2, 0x90), modAlpha(devalColor, 0x90), modAlpha(devalColor, 0x90), modAlpha(devalColor, 0x90));
 
-    borderColor = modAlpha(sdlcolorToUint32(valCol), 0x30);
+        borderColor = modAlpha(sdlcolorToUint32(valCol), 0x30);
 
-    focusBorderLightup = 1.0;
+        focusBorderLightup = 1.0;
 
-    focusBorderColor = valCol;
+        focusBorderColor = valCol;
+    }
 }
 
 void PalettizedEditorColorPicker::eventDropdownItemSelected(int evt_id, int index, std::string name)
