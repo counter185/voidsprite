@@ -47,11 +47,12 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"ui/panel/bg_unfocused_blurbehind", Fill::Gradient(0x90101010,0x90000000,0x90000000,0x90000000).serialize()},
     {"ui/panel/bg_focused_blurbehind", Fill::Gradient(0xA0101010,0xA0000000,0xA0000000,0xA0000000).serialize()},
     {"ui/scrollpanel/bg", Fill::Solid(0xe0000000).serialize()},
-    {"ui/scrollpanel/border", "20FFFFF"},
+    {"ui/scrollpanel/border", "20FFFFFF"},
     {"ui/scrollpanel/scrollbar_border", "40FFFFFF"},
     {"ui/scrollpanel/handle_vertical_fill", Fill::Gradient(0x40FFFFFF,0x90FFFFFF,0x40FFFFFF,0x90FFFFFF).serialize()},
     {"ui/scrollpanel/handle_horizontal_fill", Fill::Gradient(0x40FFFFFF,0x40FFFFFF,0x90FFFFFF,0x90FFFFFF).serialize()},
     {"ui/scrollpanel/handle_border", "A0FFFFFF"},
+    {"ui/button/bg", Fill::Solid(0xD0000000).serialize()},
     {"ui/button/border", "30FFFFFF"},
     {"ui/button/text_focused", "D0FFFFFF"},
     {"ui/button/text_unfocused", "FFFFFFFF"},
@@ -61,6 +62,48 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"navbar/bg_focused", Fill::Solid(0xA0000000).serialize()},
     {"navbar/button/bg", Fill::Gradient(0x70424242, 0x70424242, 0x70000000, 0x70000000).serialize()},
 };
+
+std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(u32 backgroundDeep, u32 background, u32 foreground) {
+    std::unordered_map<std::string, std::string> r{};
+
+    //background deep
+    r["launchpad/bg"] = Fill::Solid(backgroundDeep).serialize();
+    r["navbar/bg_unfocused"] = Fill::Solid(modAlpha(backgroundDeep, 0x90)).serialize();
+    r["navbar/bg_focused"] = Fill::Solid(modAlpha(backgroundDeep, 0xA0)).serialize();
+    r["ui/scrollpanel/bg"] = Fill::Solid(backgroundDeep).serialize();
+    r["maineditor/bg"] = Fill::Solid(backgroundDeep).serialize();
+    r["actionbar/bg"] = Fill::Solid(modAlpha(backgroundDeep, 0x80)).serialize();
+    r["ui/button/bg"] = Fill::Solid(backgroundDeep).serialize();
+    r["ui/slider/bg"] = Fill::Solid(backgroundDeep).serialize();
+    r["navbar/button/bg"] = Fill::Solid(backgroundDeep).serialize();
+    r["ui/tabs/bg_unfocused"] = Fill::Solid(modAlpha(backgroundDeep, 0xB0)).serialize();
+
+    //background
+    r["launchpad/last_open_files/bg"] = Fill::Solid(background).serialize();
+    r["ui/panel/bg_unfocused_blurbehind"] = Fill::Solid(modAlpha(background, 0x90)).serialize();
+    r["ui/panel/bg_focused_blurbehind"] = Fill::Solid(modAlpha(background, 0xA0)).serialize();
+    r["popup/bg"] = Fill::Solid(background).serialize();
+
+    //foreground
+    r["launchpad/effects_color"] = frmt("{:08X}", foreground);
+    r["launchpad/hours_color"] = frmt("{:08X}", foreground);
+    r["launchpad/minutes_color"] = frmt("{:08X}", foreground);
+    r["launchpad/seconds_color"] = frmt("{:08X}", foreground);
+    r["ui/label/color"] = frmt("{:08X}", foreground);
+    r["ui/scrollpanel/border"] = frmt("{:08X}", modAlpha(foreground, 0x20));
+    r["ui/button/border"] = frmt("{:08X}", modAlpha(foreground, 0x30));
+    r["ui/button/text_focused"] = frmt("{:08X}", modAlpha(foreground, 0xD0));
+    r["ui/button/text_unfocused"] = frmt("{:08X}", foreground);
+    r["maineditor/accent"] = frmt("{:08X}", foreground);
+    r["ui/panel/focusborder"] = frmt("{:08X}", foreground);
+    r["ui/panel/border"] = frmt("{:08X}", modAlpha(foreground, 0x30));
+    r["ui/tabs/bg_focused"] = Fill::Gradient(modAlpha(backgroundDeep, 0xC0), 
+        modAlpha(backgroundDeep, 0xC0), 
+        modAlpha(alphaBlend(foreground, modAlpha(backgroundDeep, 0xA0)), 0xC0), 
+        modAlpha(alphaBlend(foreground, modAlpha(backgroundDeep, 0xA0)), 0xC0)).serialize();
+
+    return r;
+}
 
 std::map<SDL_Renderer*, std::map<std::string, SDL_Texture*>> visualConfigTextureCache = {};
 
@@ -131,6 +174,12 @@ std::unordered_map<std::string, std::string> loadVisualConfig(PlatformNativePath
         try {
             infile >> j;
             std::unordered_map<std::string, std::string> conf;
+            if (j.contains("simple") && j["simple"].contains("bg") && j["simple"].contains("bg2") && j["simple"].contains("fg")) {
+                conf = setupVisualConfigFromSimpleValues(
+                    std::stoul((std::string)j["simple"]["bg2"], nullptr, 16), 
+                    std::stoul((std::string)j["simple"]["bg"], nullptr, 16), 
+                    std::stoul((std::string)j["simple"]["fg"], nullptr, 16));
+            }
             evalVisualConfigJsonTree(j, conf);
             infile.close();
             return conf;

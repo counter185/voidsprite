@@ -3,7 +3,7 @@
 #include "mathops.h"
 #include "drawable.h"
 
-#define FILL_BUTTON_CHECKED_DEFAULT Fill::Solid(0xD0000000)
+#define FILL_BUTTON_CHECKED_DEFAULT visualConfigFill("ui/button/bg")
 
 class UIButton : public Drawable
 {
