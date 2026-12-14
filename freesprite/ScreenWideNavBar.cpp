@@ -58,11 +58,17 @@ void ScreenWideNavBar::render(XY position) {
     static Fill bgUnfocused = visualConfigFill("navbar/bg_unfocused");
     static Fill bgFocused = visualConfigFill("navbar/bg_focused");
 
+    static SDL_Color iconColorMod = visualConfigColor("general/icon_color_mod");
+    static SDL_Color sectionHintColor = visualConfigColor("navbar/sectionhint");
+    static SDL_Color actionHintColor = visualConfigColor("navbar/actionhint");
+
     SDL_Rect r = SDL_Rect{ 0,0,g_windowW, wxHeight };
     (focused ? bgFocused : bgUnfocused).fill(r);
 
     SDL_Rect iconRect = { 1,1,32*NSCALE,32*NSCALE };
-    SDL_RenderCopy(g_rd, g_iconVSP32x32->get(), NULL, &iconRect);
+    SDL_Texture* tex = g_iconVSP32x32->get();
+    SDL_SetTextureColorMod(tex, iconColorMod.r, iconColorMod.g, iconColorMod.b);
+    SDL_RenderCopy(g_rd, tex, NULL, &iconRect);
 
     if (focused) {
         if (currentSubmenuOpen == SCANCODE_NONE) {
@@ -71,7 +77,8 @@ void ScreenWideNavBar::render(XY position) {
                     XY underButton = xyAdd(section.button->position, { 0, (int)(section.button->wxHeight * XM1PW3P1(focusTimer.percentElapsedTime(200))) });
                     SDL_Rect underButtonRect = { underButton.x, underButton.y, section.button->wxWidth, 60 };
                     Fill::ThreePointVerticalGradient(0xFF000000, 0xFF000000, 0xE0000000, 0xE0000000, 0x00000000, 0x00000000).fill(underButtonRect);
-                    g_fnt->RenderString(frmt("[{}]", SDL_GetScancodeName(scancode)), underButton.x + 5, underButton.y, {200,200,200,(u8)(220 * focusTimer.percentElapsedTime(200))}, UISCALED(26));
+                    g_fnt->RenderString(frmt("[{}]", SDL_GetScancodeName(scancode)), underButton.x + 5, underButton.y, 
+                        { sectionHintColor.r,sectionHintColor.g,sectionHintColor.b,(u8)(220 * focusTimer.percentElapsedTime(200))}, UISCALED(26));
                 }
             }
         }
@@ -86,7 +93,8 @@ void ScreenWideNavBar::render(XY position) {
                     XY buttonEndpoint = xyAdd(xyAdd(submenuPanel->position, btn->position), { (int)(btn->wxWidth - 30 + (30 * XM1PW3P1(submenuOpenTimer.percentElapsedTime(200)))), 0 });
                     SDL_Rect rightOfButtonRect = { buttonEndpoint.x, buttonEndpoint.y, 90, btn->wxHeight };
                     Fill::Gradient(0xFF000000, 0x00000000, 0xFF000000, 0x00000000).fill(rightOfButtonRect);
-                    g_fnt->RenderString(frmt("[{}]", SDL_GetScancodeName(subScancode)), buttonEndpoint.x + 5, buttonEndpoint.y, { 230, 230, 230, (u8)(220 * submenuOpenTimer.percentElapsedTime(200)) }, UISCALED(18));
+                    g_fnt->RenderString(frmt("[{}]", SDL_GetScancodeName(subScancode)), buttonEndpoint.x + 5, buttonEndpoint.y, 
+                        { actionHintColor.r, actionHintColor.g, actionHintColor.b, (u8)(220 * submenuOpenTimer.percentElapsedTime(200)) }, UISCALED(18));
                 }
                 i++;
             }

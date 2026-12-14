@@ -73,12 +73,23 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"navbar/bg_unfocused", Fill::Solid(0x90000000).serialize()},
     {"navbar/bg_focused", Fill::Solid(0xA0000000).serialize()},
     {"navbar/button/bg", Fill::Gradient(0x70424242, 0x70424242, 0x70000000, 0x70000000).serialize()},
+    {"navbar/sectionhint", "FFC8C8C8"},
+    {"navbar/actionhint", "FFE6E6E6"},
 };
 
 std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(nlohmann::json& simpleObj) {
-    u32 backgroundDeep = simpleObj.contains("bg2") ? std::stoul((std::string)simpleObj["bg2"], NULL, 16) : 0xFF000000;
-    u32 background = simpleObj.contains("bg") ? std::stoul((std::string)simpleObj["bg"], NULL, 16) : 0xFF000000;
-    u32 foreground = simpleObj.contains("fg") ? std::stoul((std::string)simpleObj["fg"], NULL, 16) : 0xFF000000;
+
+    std::string strFG = (std::string)simpleObj["fg"];
+    std::string strBG = (std::string)simpleObj["bg"];
+    std::string strBG2 = (std::string)simpleObj["bg2"];
+
+    u32 backgroundDeep = simpleObj.contains("bg2") ? std::stoul(strBG2, NULL, 16) : 0xFF000000;
+    u32 background = simpleObj.contains("bg") ? std::stoul(strBG, NULL, 16) : 0xFF000000;
+    u32 foreground = simpleObj.contains("fg") ? std::stoul(strFG, NULL, 16) : 0xFF000000;
+
+    backgroundDeep |= strBG2.size() <= 6 ? 0xFF000000 : 0;
+    background |= strBG.size() <= 6 ? 0xFF000000 : 0;
+    foreground |= strFG.size() <= 6 ? 0xFF000000 : 0;
 
     bool generateGradients = simpleObj.contains("gen_gradients") ? (simpleObj["gen_gradients"] == true) : true;
 
@@ -121,6 +132,8 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["ui/textfield/text"] = frmt("{:08X}", foreground);
     r["ui/dropdown/border"] = frmt("{:08X}", modAlpha(foreground, 0x30));
     r["ui/dropdown/text"] = frmt("{:08X}", foreground);
+    r["navbar/sectionhint"] = frmt("{:08X}", foreground);
+    r["navbar/actionhint"] = frmt("{:08X}", foreground);
     r["general/icon_color_mod"] = frmt("{:08X}", foreground);
 
     //mix of multiple
@@ -202,7 +215,7 @@ u32 visualConfigHexU32(std::string key)
     std::string value = visualConfigValue(key);
     if (!value.empty()) {
         try {
-            return std::stoul(value, nullptr, 16);
+            return std::stoul(value, nullptr, 16) | (value.size() <= 6 ? 0xFF000000 : 0);
         }
         catch (std::exception& e) {
             logerr(frmt("Error parsing hex value for key {}: {}", key, e.what()));
