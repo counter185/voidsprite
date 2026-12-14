@@ -1440,11 +1440,17 @@ ButtonLaunchpadLastFile::ButtonLaunchpadLastFile(std::string file)
 
 void ButtonLaunchpadLastFile::renderText(XY pos)
 {
+    static SDL_Color fileNotFoundColor = visualConfigColor("launchpad/last_open_files/not_found");
+
     SDL_Color textColor = focused ? colorTextFocused : colorTextUnfocused;
+
+    SDL_Color col2 = textColor, col3 = textColor;
+    col2.a = 120;
+    col3.a = 180;
 
     int textX = pos.x + UISCALED(5);
 
-    XY textEP = g_fnt->RenderString(text, textX, pos.y + 2, fileExists ? textColor : SDL_Color{255, 128, 128, 120}, fontSize);
-    g_fnt->RenderString(path, pos.x+wxWidth + UISCALED(3), pos.y - 3, {255,255,255,120}, UISCALED(14));
-    g_fnt->RenderString(size, pos.x+wxWidth + UISCALED(3), pos.y + UISCALED(11), {255,255,255,180}, UISCALED(14));
+    XY textEP = g_fnt->RenderString(text, textX, pos.y + 2, fileExists ? textColor : fileNotFoundColor, fontSize);
+    g_fnt->RenderString(path, pos.x+wxWidth + UISCALED(3), pos.y - 3, col2, UISCALED(14));
+    g_fnt->RenderString(size, pos.x+wxWidth + UISCALED(3), pos.y + UISCALED(11), col3, UISCALED(14));
 }

@@ -21,6 +21,7 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"launchpad/seconds_color", "FFFFFFFF"},
     {"launchpad/stars_color", "FFFDFFAB"},
     {"launchpad/last_open_files/bg", Fill::Gradient(0x60000000, 0x60000000, 0x90909090, 0x90000000).serialize()},
+    {"launchpad/last_open_files/not_found", "78FF8080"},
     {"maineditor/bg_anim_allowed", "1"},
     {"maineditor/accent", "FFFFFFFF"},
     {"maineditor/accent_alt", "FF000000"},
@@ -77,6 +78,12 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"navbar/button/bg", Fill::Gradient(0x70424242, 0x70424242, 0x70000000, 0x70000000).serialize()},
     {"navbar/sectionhint", "FFC8C8C8"},
     {"navbar/actionhint", "FFE6E6E6"},
+    {"window/frameless/frame", "30FFFFFF"},
+    {"window/frameless/window_button", Fill::Gradient(0xD0202020, 0xD0202020, 0xD0000000, 0xD0000000).serialize()},
+    {"window/frameless/window_button_border", "30FFFFFF"},
+    {"window/frameless/window_button_icon", "FFFFFFFF"},
+    {"window/frameless/window_button_highlight", Fill::Gradient(0xD0303030, 0xD0303030, 0xD0606060, 0xD0606060).serialize()},
+    {"window/frameless/window_close_button_highlight", Fill::Gradient(0xD0300000, 0xD0300000, 0xD0600000, 0xD0600000).serialize()},
 };
 
 std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(nlohmann::json& simpleObj) {
@@ -111,7 +118,6 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["maineditor/canvas_border_alt"] = frmt("{:08X}", backgroundDeep);
 
     //background
-    r["launchpad/last_open_files/bg"] = Fill::Solid(background).serialize();
     r["ui/panel/bg_unfocused_blurbehind"] = Fill::Solid(modAlpha(background, 0x90)).serialize();
     r["ui/panel/bg_focused_blurbehind"] = Fill::Solid(modAlpha(background, 0xA0)).serialize();
     r["ui/panel/bg_unfocused"] = Fill::Solid(modAlpha(background, 0xA0)).serialize();
@@ -139,6 +145,9 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["navbar/sectionhint"] = frmt("{:08X}", foreground);
     r["navbar/actionhint"] = frmt("{:08X}", foreground);
     r["general/icon_color_mod"] = frmt("{:08X}", foreground);
+    r["window/frameless/frame"] = frmt("{:08X}", modAlpha(foreground, 0x30));
+    r["window/frameless/window_button_border"] = frmt("{:08X}", modAlpha(foreground, 0x30));
+    r["window/frameless/window_button_icon"] = frmt("{:08X}", foreground);
 
     //mix of multiple
     if (generateGradients) {
@@ -178,6 +187,18 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
             modAlpha(foreground, 0x70),
             modAlpha(foreground, 0x00),
             modAlpha(foreground, 0x70)).serialize();
+
+        r["launchpad/last_open_files/bg"] = Fill::Gradient(
+            modAlpha(background, 0x70),
+            modAlpha(background, 0x70),
+            modAlpha(alphaBlend(background, modAlpha(foreground, 0x90)), 0x90),
+            modAlpha(background, 0x90)).serialize();
+
+        r["window/frameless/window_button"] = Fill::Gradient(
+            alphaBlend(backgroundDeep, modAlpha(foreground, 0x20)), 
+            alphaBlend(backgroundDeep, modAlpha(foreground, 0x20)), 
+            modAlpha(backgroundDeep, 0xD0), 
+            modAlpha(backgroundDeep, 0xD0)).serialize();
     }
     else {
         r["ui/tabs/bg_focused"] = Fill::Solid(background).serialize();
@@ -188,6 +209,8 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
         r["ui/dropdown/bg_highlight"] = Fill::None().serialize();
         r["maineditor/layerpicker/active_layer_fill"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
         r["maineditor/layerpicker/hide_active_fill"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
+        r["launchpad/last_open_files/bg"] = Fill::Solid(background).serialize();
+        r["window/frameless/window_button"] = Fill::Solid(backgroundDeep).serialize();
     }
 
     return r;

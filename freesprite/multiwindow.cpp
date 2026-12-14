@@ -558,6 +558,8 @@ void VSPWindow::renderDebugInfo()
 
 void VSPWindow::renderStatusBar()
 {
+    static SDL_Color textColor = visualConfigColor("ui/label/color");
+
     int buttonDistance = UISCALED(26);
 
     int rightX = getSafeAreaRight();
@@ -580,7 +582,7 @@ void VSPWindow::renderStatusBar()
         std::string screenName = screenStack[currentScreen]->getName();
         int statW = g_fnt->StatStringDimensions(screenName, UISCALED(16)).x;
         XY screenNameOrigin = xySubtract({ windowW - rightX, windowH }, { 10 + statW, UISCALED(55) });
-        g_fnt->RenderString(screenStack[currentScreen]->getName(), screenNameOrigin.x, screenNameOrigin.y, { 255,255,255,255 }, UISCALED(16));
+        g_fnt->RenderString(screenStack[currentScreen]->getName(), screenNameOrigin.x, screenNameOrigin.y, textColor, UISCALED(16));
     }
 
     //draw battery icon
@@ -634,17 +636,24 @@ void VSPWindow::renderStatusBar()
     }
 
     if (g_config.showSystemClock) {
+        SDL_Color c1 = textColor, c2 = textColor;
+        c1.a = 0x80;
+        c2.a = 0x50;
+
         std::tm sysTime = getLocalTime();
         XY sysTimeOrigin = xySubtract(nextStatusBarOrigin, { UISCALED(70), 0 });
         nextStatusBarOrigin = sysTimeOrigin;
-        XY timeEndpoint = g_fnt->RenderString(frmt("{:02}:{:02}", sysTime.tm_hour, sysTime.tm_min), sysTimeOrigin.x, sysTimeOrigin.y - 5, { 255,255,255,0x80 }, UISCALED(16));
-        g_fnt->RenderString(frmt(":{:02}", sysTime.tm_sec), timeEndpoint.x, timeEndpoint.y, { 255,255,255,0x50 }, UISCALED(12));
+        XY timeEndpoint = g_fnt->RenderString(frmt("{:02}:{:02}", sysTime.tm_hour, sysTime.tm_min), sysTimeOrigin.x, sysTimeOrigin.y - 5, c1, UISCALED(16));
+        g_fnt->RenderString(frmt(":{:02}", sysTime.tm_sec), timeEndpoint.x, timeEndpoint.y, c2, UISCALED(12));
     }
 
     if (g_config.showFPS) {
+        SDL_Color c1 = textColor, c2 = textColor;
+        c1.a = 0x80;
+
         XY fpsOrigin = xySubtract(nextStatusBarOrigin, { UISCALED(70), 0 });
         nextStatusBarOrigin = fpsOrigin;
-        XY ep = g_fnt->RenderString(frmt("{} FPS", lastFrameCount), fpsOrigin.x, fpsOrigin.y - 5, { 255,255,255,0x80 }, UISCALED(16));
+        XY ep = g_fnt->RenderString(frmt("{} FPS", lastFrameCount), fpsOrigin.x, fpsOrigin.y - 5, c1, UISCALED(16));
         //g_fnt->RenderString(frmt("({}ms)", lastCPURenderTime), ep.x, ep.y, { 255,255,255,0x80 }, UISCALED(12));
     }
 }
@@ -708,7 +717,8 @@ void VSPWindow::renderVFX()
 
 void VSPWindow::renderCustomWindowFrame()
 {
-    SDL_SetRenderDrawColor(rd, 255, 255, 255, 0x30);
+    static SDL_Color frameColor = visualConfigColor("window/frameless/frame");
+    SDL_SetRenderDrawColor(rd, frameColor.r, frameColor.g, frameColor.b, frameColor.a);
     SDL_Rect wdr = {
         0,0,
         unscaledWindowSize.x,
@@ -734,23 +744,29 @@ void VSPWindow::renderCustomWindowFrame()
     SDL_Rect buttonNow = { unscaledWindowSize.x - actionButtonW,0,actionButtonW,actionButtonH };
     buttonNow.h *= timer;
 
+    static Fill windowButtonFill = visualConfigFill("window/frameless/window_button");
+    static Fill windowButtonHighlight = visualConfigFill("window/frameless/window_button_highlight");
+    static Fill windowCloseButtonHighlight = visualConfigFill("window/frameless/window_close_button_highlight");
+    static SDL_Color windowButtonBorder = visualConfigColor("window/frameless/window_button_border");
+    static SDL_Color windowButtonIcon = visualConfigColor("window/frameless/window_button_icon");
+
     for (int x = 0; x < 3; x++) {
 
         if (timer > 0) {
             //fill
-            Fill::Gradient(0xD0202020, 0xD0202020, 0xD0000000, 0xD0000000).fill(buttonNow);
+            windowButtonFill.fill(buttonNow);
             if (pointInBox(unscaledMousePos, buttonNow)) {
                 if (x == 0) {
-                    Fill::Gradient(0xD0300000, 0xD0300000, 0xD0600000, 0xD0600000).fill(buttonNow);
+                    windowCloseButtonHighlight.fill(buttonNow);
                 }
                 else {
-                    Fill::Gradient(0xD0303030, 0xD0303030, 0xD0606060, 0xD0606060).fill(buttonNow);
+                    windowButtonHighlight.fill(buttonNow);
                 }
 
             }
 
             //outline
-            SDL_SetRenderDrawColor(rd, 255, 255, 255, 0x30 * timer);
+            SDL_SetRenderDrawColor(rd, windowButtonBorder.r, windowButtonBorder.g, windowButtonBorder.b, windowButtonBorder.a * timer);
             SDL_RenderDrawRect(rd, &buttonNow);
         }
 
@@ -764,7 +780,7 @@ void VSPWindow::renderCustomWindowFrame()
             buttonNow.x + actionButtonW / 2 - innerW / 2,
             buttonNow.y + actionButtonH / 2 - innerW / 2,
             innerW, innerW };
-        SDL_SetRenderDrawColor(rd, 255, 255, 255, timer > 0 ? 255 : 80);
+        SDL_SetRenderDrawColor(rd, windowButtonIcon.r, windowButtonIcon.g, windowButtonIcon.b, timer > 0 ? 255 : 80);
         switch (x) {
             case 0:
                 //close
