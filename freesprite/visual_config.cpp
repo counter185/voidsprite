@@ -11,7 +11,9 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"meta/description", UTF8_EMPTY_DIAMOND "voidsprite's default visual configuration"},
     {"meta/author", "your name here"},
     {"general/font", ""},
+    {"general/icon_color_mod", "FFFFFFFF"},
     {"tooltips/fill", Fill::Gradient(0xFF000000, 0xFF000000, 0xD0000000, 0xD0000000).serialize()},
+    {"launchpad/bg_anim_allowed", "1"},
     {"launchpad/bg", Fill::Gradient(0xFF000000,0xFF000000,0xFF000000,0xFF202020).serialize()},
     {"launchpad/effects_color", "FFFFFFFF"},
     {"launchpad/hours_color", "FFFFFFFF"},
@@ -19,12 +21,15 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"launchpad/seconds_color", "FFFFFFFF"},
     {"launchpad/stars_color", "FFFDFFAB"},
     {"launchpad/last_open_files/bg", Fill::Gradient(0x60000000, 0x60000000, 0x90909090, 0x90000000).serialize()},
+    {"maineditor/bg_anim_allowed", "1"},
     {"maineditor/accent", "FFFFFFFF"},
     {"maineditor/accent_alt", "FF000000"},
     {"maineditor/bg", Fill::Gradient(0xFF000000,0xFF000000,0xFF000000,0xFF202020).serialize()},
     {"maineditor/bg_alt", Fill::Gradient(0xFFDFDFDF,0xFFDFDFDF,0xFFDFDFDF,0xFF808080).serialize()},
     {"maineditor/comments/fill", Fill::Gradient(0xA0000000, 0xA0000000, 0x70000000, 0x70000000).serialize()},
     {"maineditor/colorpicker/bg_autocolor", "1"},
+    {"maineditor/layerpicker/hide_active_fill", Fill::Gradient(0x00FFFFFF, 0x70FFFFFF, 0x00FFFFFF, 0x70FFFFFF).serialize()},
+    {"maineditor/layerpicker/active_layer_fill", Fill::Gradient(0x70FFFFFF, 0x00FFFFFF, 0x70FFFFFF, 0x00FFFFFF).serialize()},
     {"maineditor/framepicker/playpause_button/paused", Fill::Solid(0xA0000000).serialize()},
     {"maineditor/framepicker/playpause_button/playing", Fill::Gradient(0xA0909090, 0xA0000000, 0xA0909090, 0xA0000000).serialize()},
     {"maineditor/framepicker/active_frame_fill", Fill::Gradient(0x80FFFFFF, 0x80FFFFFF, 0x20FFFFFF, 0x20FFFFFF).serialize()},
@@ -56,6 +61,13 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"ui/button/border", "30FFFFFF"},
     {"ui/button/text_focused", "D0FFFFFF"},
     {"ui/button/text_unfocused", "FFFFFFFF"},
+    {"ui/textfield/bg", Fill::Solid(0xFF000000).serialize()},
+    {"ui/textfield/border", "30FFFFFF"},
+    {"ui/textfield/text", "FFFFFFFF"},
+    {"ui/dropdown/bg", Fill::Solid(0xD0000000).serialize()},
+    {"ui/dropdown/bg_highlight", Fill::Gradient(0x10FFFFFF, 0x00FFFFFF, 0x10FFFFFF, 0x00FFFFFF).serialize()},
+    {"ui/dropdown/text", "D0FFFFFF"},
+    {"ui/dropdown/border", "30FFFFFF"},
     {"actionbar/bg", Fill::Gradient(0x80000000, 0x80000000, 0x60000000, 0x60000000).serialize()},
     {"actionbar/separator", "40FFFFFF"},
     {"navbar/bg_unfocused", Fill::Solid(0x90000000).serialize()},
@@ -63,25 +75,33 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"navbar/button/bg", Fill::Gradient(0x70424242, 0x70424242, 0x70000000, 0x70000000).serialize()},
 };
 
-std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(u32 backgroundDeep, u32 background, u32 foreground) {
+std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(nlohmann::json& simpleObj) {
+    u32 backgroundDeep = simpleObj.contains("bg2") ? std::stoul((std::string)simpleObj["bg2"], NULL, 16) : 0xFF000000;
+    u32 background = simpleObj.contains("bg") ? std::stoul((std::string)simpleObj["bg"], NULL, 16) : 0xFF000000;
+    u32 foreground = simpleObj.contains("fg") ? std::stoul((std::string)simpleObj["fg"], NULL, 16) : 0xFF000000;
+
+    bool generateGradients = simpleObj.contains("gen_gradients") ? (simpleObj["gen_gradients"] == true) : true;
+
     std::unordered_map<std::string, std::string> r{};
 
     //background deep
-    r["launchpad/bg"] = Fill::Solid(backgroundDeep).serialize();
     r["navbar/bg_unfocused"] = Fill::Solid(modAlpha(backgroundDeep, 0x90)).serialize();
     r["navbar/bg_focused"] = Fill::Solid(modAlpha(backgroundDeep, 0xA0)).serialize();
     r["ui/scrollpanel/bg"] = Fill::Solid(backgroundDeep).serialize();
-    r["maineditor/bg"] = Fill::Solid(backgroundDeep).serialize();
     r["actionbar/bg"] = Fill::Solid(modAlpha(backgroundDeep, 0x80)).serialize();
     r["ui/button/bg"] = Fill::Solid(backgroundDeep).serialize();
+    r["ui/dropdown/bg"] = Fill::Solid(backgroundDeep).serialize();
+    r["ui/textfield/bg"] = Fill::Solid(backgroundDeep).serialize();
     r["ui/slider/bg"] = Fill::Solid(backgroundDeep).serialize();
-    r["navbar/button/bg"] = Fill::Solid(backgroundDeep).serialize();
     r["ui/tabs/bg_unfocused"] = Fill::Solid(modAlpha(backgroundDeep, 0xB0)).serialize();
+    r["maineditor/accent_alt"] = frmt("{:08X}", backgroundDeep);
 
     //background
     r["launchpad/last_open_files/bg"] = Fill::Solid(background).serialize();
     r["ui/panel/bg_unfocused_blurbehind"] = Fill::Solid(modAlpha(background, 0x90)).serialize();
     r["ui/panel/bg_focused_blurbehind"] = Fill::Solid(modAlpha(background, 0xA0)).serialize();
+    r["ui/panel/bg_unfocused"] = Fill::Solid(modAlpha(background, 0xA0)).serialize();
+    r["ui/panel/bg_focused"] = Fill::Solid(modAlpha(background, 0xB0)).serialize();
     r["popup/bg"] = Fill::Solid(background).serialize();
 
     //foreground
@@ -97,10 +117,61 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(u
     r["maineditor/accent"] = frmt("{:08X}", foreground);
     r["ui/panel/focusborder"] = frmt("{:08X}", foreground);
     r["ui/panel/border"] = frmt("{:08X}", modAlpha(foreground, 0x30));
-    r["ui/tabs/bg_focused"] = Fill::Gradient(modAlpha(backgroundDeep, 0xC0), 
-        modAlpha(backgroundDeep, 0xC0), 
-        modAlpha(alphaBlend(foreground, modAlpha(backgroundDeep, 0xA0)), 0xC0), 
-        modAlpha(alphaBlend(foreground, modAlpha(backgroundDeep, 0xA0)), 0xC0)).serialize();
+    r["ui/textfield/border"] = frmt("{:08X}", modAlpha(foreground, 0x30));
+    r["ui/textfield/text"] = frmt("{:08X}", foreground);
+    r["ui/dropdown/border"] = frmt("{:08X}", modAlpha(foreground, 0x30));
+    r["ui/dropdown/text"] = frmt("{:08X}", foreground);
+    r["general/icon_color_mod"] = frmt("{:08X}", foreground);
+
+    //mix of multiple
+    if (generateGradients) {
+        r["ui/tabs/bg_focused"] = Fill::Gradient(modAlpha(backgroundDeep, 0xC0),
+            modAlpha(backgroundDeep, 0xC0),
+            modAlpha(alphaBlend(foreground, modAlpha(backgroundDeep, 0xA0)), 0xC0),
+            modAlpha(alphaBlend(foreground, modAlpha(backgroundDeep, 0xA0)), 0xC0)).serialize();
+
+        r["navbar/button/bg"] = Fill::Gradient(modAlpha(backgroundDeep, 0x70),
+            modAlpha(backgroundDeep, 0x70),
+            modAlpha(alphaBlend(foreground, modAlpha(backgroundDeep, 0xA0)), 0x70),
+            modAlpha(alphaBlend(foreground, modAlpha(backgroundDeep, 0xA0)), 0x70)).serialize();
+
+        r["launchpad/bg"] = Fill::Gradient(backgroundDeep, backgroundDeep, backgroundDeep, alphaBlend(backgroundDeep, modAlpha(foreground, 0x20))).serialize();
+
+        r["maineditor/bg"] = Fill::Gradient(backgroundDeep, backgroundDeep, backgroundDeep, alphaBlend(backgroundDeep, modAlpha(foreground, 0x20))).serialize();
+
+        r["maineditor/bg_alt"] = Fill::Gradient(
+            alphaBlend(foreground, 0x20000000), 
+            alphaBlend(foreground, 0x20000000), 
+            alphaBlend(foreground, 0x20000000), 
+            alphaBlend(foreground, modAlpha(backgroundDeep, 0x80))).serialize();
+        r["ui/dropdown/bg_highlight"] = Fill::Gradient(
+            modAlpha(foreground, 0x10),
+            modAlpha(foreground, 0x00),
+            modAlpha(foreground, 0x10),
+            modAlpha(foreground, 0x00)).serialize();
+
+        r["maineditor/layerpicker/active_layer_fill"] = Fill::Gradient(
+            modAlpha(foreground, 0x70),
+            modAlpha(foreground, 0x00),
+            modAlpha(foreground, 0x70),
+            modAlpha(foreground, 0x00)).serialize();
+
+        r["maineditor/layerpicker/hide_active_fill"] = Fill::Gradient(
+            modAlpha(foreground, 0x00),
+            modAlpha(foreground, 0x70),
+            modAlpha(foreground, 0x00),
+            modAlpha(foreground, 0x70)).serialize();
+    }
+    else {
+        r["ui/tabs/bg_focused"] = Fill::Solid(background).serialize();
+        r["navbar/button/bg"] = Fill::Solid(backgroundDeep).serialize();
+        r["launchpad/bg"] = Fill::Solid(backgroundDeep).serialize();
+        r["maineditor/bg"] = Fill::Solid(backgroundDeep).serialize();
+        r["maineditor/bg_alt"] = Fill::Solid(alphaBlend(foreground, 0x20000000)).serialize();
+        r["maineditor/layerpicker/active_layer_fill"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
+        r["maineditor/layerpicker/hide_active_fill"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
+        r["ui/dropdown/bg_highlight"] = Fill::None().serialize();
+    }
 
     return r;
 }
@@ -174,11 +245,8 @@ std::unordered_map<std::string, std::string> loadVisualConfig(PlatformNativePath
         try {
             infile >> j;
             std::unordered_map<std::string, std::string> conf;
-            if (j.contains("simple") && j["simple"].contains("bg") && j["simple"].contains("bg2") && j["simple"].contains("fg")) {
-                conf = setupVisualConfigFromSimpleValues(
-                    std::stoul((std::string)j["simple"]["bg2"], nullptr, 16), 
-                    std::stoul((std::string)j["simple"]["bg"], nullptr, 16), 
-                    std::stoul((std::string)j["simple"]["fg"], nullptr, 16));
+            if (j.contains("simple")) {
+                conf = setupVisualConfigFromSimpleValues(j["simple"]);
             }
             evalVisualConfigJsonTree(j, conf);
             infile.close();
@@ -208,18 +276,30 @@ std::vector<VisualConfigMeta> g_getAvailableVisualConfigs()
     PlatformNativePathString vcpath = platformEnsureDirAndGetConfigFilePath() + convertStringOnWin32("/visualconfigs");
     std::vector<VisualConfigMeta> ret;
     for (auto& vc : platformListFilesInDir(vcpath)) {
-        if (std::filesystem::exists(vc + convertStringOnWin32("/config.json"))) {
-            try {
-                auto newvc = loadVisualConfig(vc + convertStringOnWin32("/config.json"));
-                VisualConfigMeta meta{};
-                meta.path = vc;
-                meta.name = newvc["meta/name"];
-                meta.description = newvc["meta/description"];
-                ret.push_back(meta);
-            }
-            catch (std::exception& e) {
-                logprintf("Error loading visual config %s: %s\n", convertStringToUTF8OnWin32(vc).c_str(), e.what());
-                continue;
+        if (stringEndsWithIgnoreCase(convertStringToUTF8OnWin32(vc), ".json") 
+            && !stringEndsWithIgnoreCase(convertStringToUTF8OnWin32(vc), "sample_config.json")) {
+
+            auto newvc = loadVisualConfig(vc);
+            VisualConfigMeta meta{};
+            meta.path = vc;
+            meta.name = newvc["meta/name"];
+            meta.description = newvc["meta/description"];
+            ret.push_back(meta);
+        }
+        else if (std::filesystem::is_directory(vc)) {
+            if (std::filesystem::exists(vc + convertStringOnWin32("/config.json"))) {
+                try {
+                    auto newvc = loadVisualConfig(vc + convertStringOnWin32("/config.json"));
+                    VisualConfigMeta meta{};
+                    meta.path = vc;
+                    meta.name = newvc["meta/name"];
+                    meta.description = newvc["meta/description"];
+                    ret.push_back(meta);
+                }
+                catch (std::exception& e) {
+                    logprintf("Error loading visual config %s: %s\n", convertStringToUTF8OnWin32(vc).c_str(), e.what());
+                    continue;
+                }
             }
         }
     }
@@ -233,12 +313,20 @@ bool g_loadVisualConfig(PlatformNativePathString path) {
         customVisualConfigRoot = convertStringOnWin32("");
         return true;
     }
-    else if (std::filesystem::exists(path) && std::filesystem::exists(path + convertStringOnWin32("/config.json"))) {
-        clearVisualConfigTextureCache();
-        customVisualConfig = loadVisualConfig(path + convertStringOnWin32("/config.json"));
-        customVisualConfigLoaded = customVisualConfig.size() > 0;
-        customVisualConfigRoot = path;
-        return customVisualConfigLoaded;
+    else if (std::filesystem::exists(path)) {
+        if (stringEndsWithIgnoreCase(convertStringToUTF8OnWin32(path), ".json")) {
+            customVisualConfig = loadVisualConfig(path);
+            customVisualConfigLoaded = customVisualConfig.size() > 0;
+            customVisualConfigRoot = platformEnsureDirAndGetConfigFilePath() + convertStringOnWin32("/visualconfigs");
+            return customVisualConfigLoaded;
+        }
+        else if (std::filesystem::exists(path + convertStringOnWin32("/config.json"))) {
+            clearVisualConfigTextureCache();
+            customVisualConfig = loadVisualConfig(path + convertStringOnWin32("/config.json"));
+            customVisualConfigLoaded = customVisualConfig.size() > 0;
+            customVisualConfigRoot = path;
+            return customVisualConfigLoaded;
+        }
     }
     return false;
 }

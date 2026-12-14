@@ -233,7 +233,7 @@ void UITextField::renderTextField(XY at)
 {
     SDL_Rect drawrect = { at.x, at.y, wxWidth, wxHeight };
     bgFill.fill(drawrect);
-    SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x30);
+    SDL_SetRenderDrawColor(g_rd, borderColor.r, borderColor.g, borderColor.b, borderColor.a);
     SDL_RenderDrawRect(g_rd, &drawrect);
 
     if (focused) {

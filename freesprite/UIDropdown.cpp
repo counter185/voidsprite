@@ -21,22 +21,21 @@ void UIDropdown::render(XY pos)
     lastPosOnScreen = pos;
 
     SDL_Rect drawrect = { pos.x, pos.y, wxWidth, wxHeight };
-    SDL_Color bgColor = focused ? colorBGFocused : colorBGUnfocused;
-    SDL_Color textColor = focused ? colorTextFocused : colorTextUnfocused;
+    static Fill highlightFill = visualConfigFill("ui/dropdown/bg_highlight");
 
-    SDL_SetRenderDrawColor(g_rd, bgColor.r, bgColor.g, bgColor.b, bgColor.a);
-    SDL_RenderFillRect(g_rd, &drawrect);
-    SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x30);
+    colorBG.fill(drawrect);
+
+    SDL_SetRenderDrawColor(g_rd, colorBorder.r, colorBorder.g, colorBorder.b, colorBorder.a);
     SDL_RenderDrawRect(g_rd, &drawrect);
 
     SDL_Rect drawRectHalf = drawrect;
     drawrect.h /= 2;
-    Fill::Gradient(0x10FFFFFF, 0x00FFFFFF, 0x10FFFFFF, 0x00FFFFFF).fill(drawRectHalf);
+    highlightFill.fill(drawRectHalf);
 
     if (lastClick.started) {
         double lineAnimPercent = 1.0 - XM1PW3P1(lastClick.percentElapsedTime(200));
         if (lineAnimPercent > 0) {
-            SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x80);
+            SDL_SetRenderDrawColor(g_rd, colorBorder.r, colorBorder.g, colorBorder.b, 0x80);
             drawLine(XY{ drawrect.x, drawrect.y }, XY{ drawrect.x + drawrect.w, drawrect.y }, lineAnimPercent);
             drawLine(XY{ drawrect.x, drawrect.y }, XY{ drawrect.x, drawrect.y + drawrect.h }, lineAnimPercent);
             drawLine(XY{ drawrect.x + drawrect.w, drawrect.y + drawrect.h }, XY{ drawrect.x, drawrect.y + drawrect.h }, lineAnimPercent);
@@ -47,6 +46,9 @@ void UIDropdown::render(XY pos)
     int textX = pos.x + 2;
     if (icon != NULL) {
         SDL_Texture* icn = icon->get();
+        static SDL_Color iconColorMod = visualConfigColor("general/icon_color_mod");
+        SDL_SetTextureColorMod(icn, iconColorMod.r, iconColorMod.g, iconColorMod.b);
+
         float iconW = 0, iconH = 0;
         SDL_GetTextureSize(icn, &iconW, &iconH);
         XY vpSize = { wxHeight - 2, wxHeight - 2 };
@@ -62,7 +64,7 @@ void UIDropdown::render(XY pos)
         textX += iconRect.w + iconOffsetX;
     }
 
-    g_fnt->RenderString(text, textX, pos.y + 2, textColor, fontSize);
+    g_fnt->RenderString(text, textX, pos.y + 2, colorText, fontSize);
     renderDropdownIcon(pos);
 }
 
@@ -142,7 +144,7 @@ std::vector<UIButton*> UIDropdown::genButtonsList()
             btn->wxWidth = wxWidth;
             btn->wxHeight = wxHeight;
             btn->fontSize = fontSize;
-            btn->fill = colorBGFocused;
+            btn->fill = colorBG;
             btn->position = { 0, wxHeight + y * btn->wxHeight };
             btn->tooltip = tooltips.size() > y ? tooltips[y] : "";
             btn->onClickCallback = [this, y](UIButton* b) {

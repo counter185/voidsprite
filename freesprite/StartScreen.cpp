@@ -196,7 +196,10 @@ void StartScreen::render()
     renderBackground();
 
     SDL_Rect logoRect = SDL_Rect{ 4, g_windowH - 4 - 40 * 4 * NSCALE, 128 * 4 * NSCALE, 40 * 4 * NSCALE };
-    SDL_RenderCopy(g_rd, g_mainlogo->get(g_rd), NULL, &logoRect);
+    static SDL_Color iconColorMod = visualConfigColor("general/icon_color_mod");
+    SDL_Texture* logoTexture = g_mainlogo->get();
+    SDL_SetTextureColorMod(logoTexture, iconColorMod.r, iconColorMod.g, iconColorMod.b);
+    SDL_RenderCopy(g_rd, logoTexture, NULL, &logoRect);
 
     //do not make these two variables static (crashes linux)
     std::string branchInfo = std::string(GIT_HASH) != "" ? frmt("{}-{}", GIT_BRANCH, std::string(GIT_HASH).substr(0, 7)) : frmt("{}", GIT_BRANCH);
@@ -624,7 +627,9 @@ void StartScreen::renderBackground()
     };
     static std::vector<StartScreenEffect> effects;
 
-    if (!g_config.animatedBackground) {
+    static bool bgAnimAllowed = visualConfigValue("launchpad/bg_anim_allowed") == "1";
+
+    if (!g_config.animatedBackground || !bgAnimAllowed) {
         return;
     }
 

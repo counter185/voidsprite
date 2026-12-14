@@ -587,53 +587,56 @@ void MainEditor::DrawBackground()
 {
     static Fill fillPrimary = visualConfigFill("maineditor/bg");
     static Fill fillAlt = visualConfigFill("maineditor/bg_alt");
+    static bool allowBGAnim = visualConfigValue("maineditor/bg_anim_allowed") == "1";
     (usingAltBG() ? fillAlt : fillPrimary).fill({ 0,0,g_windowW,g_windowH });
     SDL_Color accentColor = getAccentColor();
 
-    uint64_t bgtimer = g_config.animatedBackground >= 3 ? 0 : SDL_GetTicks64();
-    int lineW = UISCALED_UP(60);
-    int lineX = UISCALED_UP(400);
-    float windowHF = (float)g_windowH;
+    if (allowBGAnim) {
+        uint64_t bgtimer = g_config.animatedBackground >= 3 ? 0 : SDL_GetTicks64();
+        int lineW = UISCALED_UP(60);
+        int lineX = UISCALED_UP(400);
+        float windowHF = (float)g_windowH;
 
-    //sharp and sharp(static)
-    if (g_config.animatedBackground == 1 || g_config.animatedBackground == 3) {
-        for (float x = 40 + (bgtimer % 5000 / 5000.0 * lineW); x < g_windowW + lineX; x += lineW) {
-            SDL_SetRenderDrawColor(g_rd, accentColor.r, accentColor.g, accentColor.b, 0x40 / (g_windowFocused ? 1 : 3));
-            drawLineF({ x,0 }, { x - lineX, windowHF });
-            if (g_windowFocused) {
-                SDL_SetRenderDrawColor(g_rd, accentColor.r, accentColor.g, accentColor.b, 0x40 / 2);
-                drawLineF({ x - 1,0 }, { x - lineX - 1, windowHF });
-                SDL_SetRenderDrawColor(g_rd, accentColor.r, accentColor.g, accentColor.b, 0x40 / 3);
-                drawLineF({ x - 2,0 }, { x - lineX - 2, windowHF });
+        //sharp and sharp(static)
+        if (g_config.animatedBackground == 1 || g_config.animatedBackground == 3) {
+            for (float x = 40 + (bgtimer % 5000 / 5000.0 * lineW); x < g_windowW + lineX; x += lineW) {
+                SDL_SetRenderDrawColor(g_rd, accentColor.r, accentColor.g, accentColor.b, 0x40 / (g_windowFocused ? 1 : 3));
+                drawLineF({ x,0 }, { x - lineX, windowHF });
+                if (g_windowFocused) {
+                    SDL_SetRenderDrawColor(g_rd, accentColor.r, accentColor.g, accentColor.b, 0x40 / 2);
+                    drawLineF({ x - 1,0 }, { x - lineX - 1, windowHF });
+                    SDL_SetRenderDrawColor(g_rd, accentColor.r, accentColor.g, accentColor.b, 0x40 / 3);
+                    drawLineF({ x - 2,0 }, { x - lineX - 2, windowHF });
+                }
+
+                //backside lines
+                SDL_SetRenderDrawColor(g_rd, accentColor.r, accentColor.g, accentColor.b, 0x0d);
+                drawLineF({ g_windowW - x, 0 }, { g_windowW - x + lineX / 4 * 6, windowHF });
+                SDL_SetRenderDrawColor(g_rd, accentColor.r, accentColor.g, accentColor.b, 0x0d / 2);
+                drawLineF({ g_windowW - x - 1, 0 }, { g_windowW - x + lineX / 4 * 6 - 1, windowHF });
             }
-
-            //backside lines
-            SDL_SetRenderDrawColor(g_rd, accentColor.r, accentColor.g, accentColor.b, 0x0d);
-            drawLineF({ g_windowW - x, 0 }, { g_windowW - x + lineX / 4 * 6, windowHF });
-            SDL_SetRenderDrawColor(g_rd, accentColor.r, accentColor.g, accentColor.b, 0x0d/2);
-            drawLineF({ g_windowW - x - 1, 0 }, { g_windowW - x + lineX / 4 * 6 - 1, windowHF });
         }
-    }
-    //smooth and smooth(static)
-    else if (g_config.animatedBackground == 2 || g_config.animatedBackground == 4) {
-        //draw lines in the background
-        for (int x = 40 + (bgtimer % 5000 / 5000.0 * lineW); x < g_windowW + lineX; x += lineW) {
-            XY l1 = { x, 0 };
-            XY l2 = { x - lineX, g_windowH };
-            XY ll1 = xyAdd(l1, { 4, 0 });
-            XY ll2 = xyAdd(l2, { 4, 0 });
-            uint32_t c = PackRGBAtoARGB(accentColor.r, accentColor.g, accentColor.b, 0x40);
-            renderGradient(l1, ll1, l2, ll2, c, modAlpha(c, 0), c, modAlpha(c, 0));
+        //smooth and smooth(static)
+        else if (g_config.animatedBackground == 2 || g_config.animatedBackground == 4) {
+            //draw lines in the background
+            for (int x = 40 + (bgtimer % 5000 / 5000.0 * lineW); x < g_windowW + lineX; x += lineW) {
+                XY l1 = { x, 0 };
+                XY l2 = { x - lineX, g_windowH };
+                XY ll1 = xyAdd(l1, { 4, 0 });
+                XY ll2 = xyAdd(l2, { 4, 0 });
+                uint32_t c = PackRGBAtoARGB(accentColor.r, accentColor.g, accentColor.b, 0x40);
+                renderGradient(l1, ll1, l2, ll2, c, modAlpha(c, 0), c, modAlpha(c, 0));
 
-            l1 = { g_windowW - x, 0 };
-            l2 = { g_windowW - x + lineX / 4 * 6, g_windowH };
-            ll1 = xyAdd(l1, { 16, 0 });
-            ll2 = xyAdd(l2, { 16, 0 });
-            c = PackRGBAtoARGB(accentColor.r, accentColor.g, accentColor.b, 0x06);
-            renderGradient(l1, ll1, l2, ll2, c, modAlpha(c, 0), c, modAlpha(c, 0));
-            ll1 = xySubtract(l1, { 16,0 });
-            ll2 = xySubtract(l2, { 16,0 });
-            renderGradient(l1, ll1, l2, ll2, c, modAlpha(c, 0), c, modAlpha(c, 0));
+                l1 = { g_windowW - x, 0 };
+                l2 = { g_windowW - x + lineX / 4 * 6, g_windowH };
+                ll1 = xyAdd(l1, { 16, 0 });
+                ll2 = xyAdd(l2, { 16, 0 });
+                c = PackRGBAtoARGB(accentColor.r, accentColor.g, accentColor.b, 0x06);
+                renderGradient(l1, ll1, l2, ll2, c, modAlpha(c, 0), c, modAlpha(c, 0));
+                ll1 = xySubtract(l1, { 16,0 });
+                ll2 = xySubtract(l2, { 16,0 });
+                renderGradient(l1, ll1, l2, ll2, c, modAlpha(c, 0), c, modAlpha(c, 0));
+            }
         }
     }
 
@@ -1000,33 +1003,38 @@ void MainEditor::DrawForeground()
 {
     drawBottomBar();
 
+    static SDL_Color bbTextColor = visualConfigColor("ui/label/color");
+    SDL_Color bbTextColorA0 = { bbTextColor.r,bbTextColor.g,bbTextColor.b, 0xA0 };
+    SDL_Color bbTextColorD0 = { bbTextColor.r,bbTextColor.g,bbTextColor.b, 0xD0 };
+    SDL_Color bbTextColor90 = { bbTextColor.r,bbTextColor.g,bbTextColor.b, 0x90 };
+
     int leftX = g_currentWindow->getSafeAreaLeft();
     int rightX = g_currentWindow->getSafeAreaRight();
 
     int baseFontSize = UISCALED(18);
     int hOffset = UISCALED(28);
 
-    g_fnt->RenderString(frmt("{}x{} ({}%)", canvas.dimensions.x, canvas.dimensions.y, canvas.scale * 100), 2 + leftX, g_windowH - hOffset, SDL_Color{255,255,255,0xa0}, baseFontSize);
+    g_fnt->RenderString(frmt("{}x{} ({}%)", canvas.dimensions.x, canvas.dimensions.y, canvas.scale * 100), 2 + leftX, g_windowH - hOffset, bbTextColorA0, baseFontSize);
 
-    XY endpoint = g_fnt->RenderString(frmt("{}:{}", mousePixelTargetPoint.x, mousePixelTargetPoint.y), UISCALED(200) + leftX, g_windowH - hOffset, SDL_Color{255,255,255,0xd0}, baseFontSize);
+    XY endpoint = g_fnt->RenderString(frmt("{}:{}", mousePixelTargetPoint.x, mousePixelTargetPoint.y), UISCALED(200) + leftX, g_windowH - hOffset, bbTextColorD0, baseFontSize);
     if (ssne.tileDimensions.x != 0 && ssne.tileDimensions.y != 0) {
         std::string s = frmt("(t{}:{} in{}:{})", 
             (int)floor(mousePixelTargetPoint.x / (float)ssne.tileDimensions.x), 
             (int)floor(mousePixelTargetPoint.y / (float)ssne.tileDimensions.y),
             mousePixelTargetPoint.x%ssne.tileDimensions.x,
             mousePixelTargetPoint.y%ssne.tileDimensions.y);
-        endpoint = g_fnt->RenderString(s, endpoint.x + 5, endpoint.y, SDL_Color{ 255,255,255,0x90 }, baseFontSize);
+        endpoint = g_fnt->RenderString(s, endpoint.x + 5, endpoint.y, bbTextColor90, baseFontSize);
     }
 
     if (currentBrush != NULL) {
         static std::string eraserModeText = TL("vsp.maineditor.erasermode");
-        g_fnt->RenderString(frmt("{} {}", currentBrush->getName(), eraserMode ? eraserModeText : ""), ixmax(endpoint.x + UISCALED(30), UISCALED(370) + leftX), g_windowH - hOffset, SDL_Color{ 255,255,255,0xa0 }, baseFontSize);
+        g_fnt->RenderString(frmt("{} {}", currentBrush->getName(), eraserMode ? eraserModeText : ""), ixmax(endpoint.x + UISCALED(30), UISCALED(370) + leftX), g_windowH - hOffset, bbTextColorA0, baseFontSize);
     }
 
     if (!activePatterns.empty()) {
         g_fnt->RenderString(
             frmt("{} {}", activePatterns.front()->getName(), activePatterns.size() <= 1 ? "" : frmt("(+{})", activePatterns.size()-1)),
-            UISCALED(620) + leftX, g_windowH - hOffset, SDL_Color{255,255,255,0xa0}, baseFontSize);
+            UISCALED(620) + leftX, g_windowH - hOffset, bbTextColorA0, baseFontSize);
     }
 
     SDL_Color textColor = getAccentColor();

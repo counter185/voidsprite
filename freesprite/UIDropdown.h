@@ -14,10 +14,9 @@ public:
     int wxWidth = 250, wxHeight = 30;
     ReldTex* icon = NULL;
 
-    SDL_Color colorBGFocused = SDL_Color{ 0,0,0,0xff };
-    SDL_Color colorBGUnfocused = SDL_Color{ 0,0,0,0xd0 };
-    SDL_Color colorTextFocused = SDL_Color{ 255,255,255,0xff };
-    SDL_Color colorTextUnfocused = SDL_Color{ 255,255,255,0xd0 };
+    Fill colorBG = visualConfigFill("ui/dropdown/bg");
+    SDL_Color colorText = visualConfigColor("ui/dropdown/text");
+    SDL_Color colorBorder = visualConfigColor("ui/dropdown/border");
 
     Timer64 lastClick;
     

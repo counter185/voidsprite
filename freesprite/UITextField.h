@@ -15,8 +15,9 @@ public:
     std::string placeholderText = "";
     int insertPosition = 0;
     int wxWidth = 250, wxHeight = 30;
-    Fill bgFill = Fill::Solid(0xFF000000);
-    SDL_Color textColor = { 0xff,0xff,0xff, 0xff };
+    Fill bgFill = visualConfigFill("ui/textfield/bg");
+    SDL_Color textColor = visualConfigColor("ui/textfield/text");
+    SDL_Color borderColor = visualConfigColor("ui/textfield/border");
     bool multiline = false;
     
     std::vector<std::string> imeCandidates;
