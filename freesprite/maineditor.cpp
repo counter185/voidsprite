@@ -587,6 +587,8 @@ void MainEditor::DrawBackground()
 {
     static Fill fillPrimary = visualConfigFill("maineditor/bg");
     static Fill fillAlt = visualConfigFill("maineditor/bg_alt");
+    static SDL_Color canvasBorder = visualConfigColor("maineditor/canvas_border");
+    static SDL_Color canvasBorderAlt = visualConfigColor("maineditor/canvas_border_alt");
     static bool allowBGAnim = visualConfigValue("maineditor/bg_anim_allowed") == "1";
     (usingAltBG() ? fillAlt : fillPrimary).fill({ 0,0,g_windowW,g_windowH });
     SDL_Color accentColor = getAccentColor();
@@ -641,8 +643,7 @@ void MainEditor::DrawBackground()
     }
 
     //draw border around canvas
-    SDL_Color borderColor = {accentColor.r, accentColor.g, accentColor.b, 0xff};
-    canvas.drawCanvasOutline(6, borderColor);
+    canvas.drawCanvasOutline(6, usingAltBG() ? canvasBorderAlt : canvasBorder);
 }
 
 void MainEditor::drawSymmetryLines() {

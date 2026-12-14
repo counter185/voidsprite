@@ -24,6 +24,8 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"maineditor/bg_anim_allowed", "1"},
     {"maineditor/accent", "FFFFFFFF"},
     {"maineditor/accent_alt", "FF000000"},
+    {"maineditor/canvas_border", "FFFFFFFF"},
+    {"maineditor/canvas_border_alt", "FF000000"},
     {"maineditor/bg", Fill::Gradient(0xFF000000,0xFF000000,0xFF000000,0xFF202020).serialize()},
     {"maineditor/bg_alt", Fill::Gradient(0xFFDFDFDF,0xFFDFDFDF,0xFFDFDFDF,0xFF808080).serialize()},
     {"maineditor/comments/fill", Fill::Gradient(0xA0000000, 0xA0000000, 0x70000000, 0x70000000).serialize()},
@@ -106,6 +108,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["ui/slider/bg"] = Fill::Solid(backgroundDeep).serialize();
     r["ui/tabs/bg_unfocused"] = Fill::Solid(modAlpha(backgroundDeep, 0xB0)).serialize();
     r["maineditor/accent_alt"] = frmt("{:08X}", backgroundDeep);
+    r["maineditor/canvas_border_alt"] = frmt("{:08X}", backgroundDeep);
 
     //background
     r["launchpad/last_open_files/bg"] = Fill::Solid(background).serialize();
@@ -126,6 +129,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["ui/button/text_focused"] = frmt("{:08X}", modAlpha(foreground, 0xD0));
     r["ui/button/text_unfocused"] = frmt("{:08X}", foreground);
     r["maineditor/accent"] = frmt("{:08X}", foreground);
+    r["maineditor/canvas_border"] = frmt("{:08X}", foreground);
     r["ui/panel/focusborder"] = frmt("{:08X}", foreground);
     r["ui/panel/border"] = frmt("{:08X}", modAlpha(foreground, 0x30));
     r["ui/textfield/border"] = frmt("{:08X}", modAlpha(foreground, 0x30));
@@ -181,9 +185,9 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
         r["launchpad/bg"] = Fill::Solid(backgroundDeep).serialize();
         r["maineditor/bg"] = Fill::Solid(backgroundDeep).serialize();
         r["maineditor/bg_alt"] = Fill::Solid(alphaBlend(foreground, 0x20000000)).serialize();
+        r["ui/dropdown/bg_highlight"] = Fill::None().serialize();
         r["maineditor/layerpicker/active_layer_fill"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
         r["maineditor/layerpicker/hide_active_fill"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
-        r["ui/dropdown/bg_highlight"] = Fill::None().serialize();
     }
 
     return r;
