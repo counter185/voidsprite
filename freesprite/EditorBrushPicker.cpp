@@ -60,7 +60,7 @@ EditorBrushPicker::EditorBrushPicker(MainEditor* caller) {
     editorAdditivePatternBtn->tooltip = "Additive pattern stacking\nPatterns stacked with Shift+Mouse Left will work additively instead of subtractively.";
     editorAdditivePatternBtn->onClickCallback = [this, caller](...) {
         caller->ssne.patternAdditiveMode = !caller->ssne.patternAdditiveMode;
-        editorAdditivePatternBtn->fill = caller->ssne.patternAdditiveMode ? Fill::Gradient(0xD0000000, 0xD0000000, 0x40FFFFFF, 0x40FFFFFF) : Fill::Solid(0xD0000000);
+        editorAdditivePatternBtn->fill = caller->ssne.patternAdditiveMode ? visualConfigFill("maineditor/brushpicker/option_active_bg") : visualConfigFill("maineditor/brushpicker/option_bg");
     };
     patternMenuPanel->subWidgets.addDrawable(editorAdditivePatternBtn);
 
@@ -70,7 +70,7 @@ EditorBrushPicker::EditorBrushPicker(MainEditor* caller) {
     patternMenu->wxWidth = 30 * 6 * sc + 20;
     patternMenu->wxHeight = 130 * sc;
     patternMenu->position = { 0,35 };
-    patternMenu->bgColor = Fill::Solid(0x80000000);
+    //patternMenu->bgColor = Fill::Solid(0x80000000);
     patternMenuPanel->subWidgets.addDrawable(patternMenu);
 
 
@@ -130,6 +130,9 @@ EditorBrushPicker::EditorBrushPicker(MainEditor* caller) {
                 i = 0;
             }
 
+            static VisualConfigColor toolBorder = VisualConfigColor("maineditor/brushpicker/tool_border");
+            static VisualConfigColor toolAltBorder = VisualConfigColor("maineditor/brushpicker/tool_withrightclick_border");
+
             newBtn->position = current;
             current.x += buttonXSpace;
             newBtn->icon = brush->cachedIcon;
@@ -137,7 +140,7 @@ EditorBrushPicker::EditorBrushPicker(MainEditor* caller) {
             //newBtn->text = brush->getName();
             newBtn->wxWidth = 26 * sc;
             newBtn->wxHeight = 26 * sc;
-            newBtn->colorBorder = brush->overrideRightClick() ? SDL_Color{ 0x00,0xae,0xff,0x80 } : SDL_Color{ 0xff, 0xff, 0xff, 0x50 };
+            newBtn->colorBorder = brush->overrideRightClick() ? toolAltBorder.c : toolBorder.c;
             newBtn->onClickCallback = [this, brush](UIButton* b) {
                 this->caller->setActiveBrush(brush);
                 updateActiveBrushButton(brush);
@@ -196,6 +199,9 @@ void EditorBrushPicker::render(XY position)
 
 void EditorBrushPicker::eventButtonPressed(int evt_id)
 {
+    static VisualConfigFill optionBtn = VisualConfigFill("maineditor/brushpicker/option_bg");
+    static VisualConfigFill optionActiveBtn = VisualConfigFill("maineditor/brushpicker/option_active_bg");
+
     if (evt_id == EVENT_BRUSHPICKER_TOGGLE_PATTERN_MENU) {
         patternMenuPanel->enabled = !patternMenuPanel->enabled;
         patternMenuTimer.start();
@@ -203,33 +209,39 @@ void EditorBrushPicker::eventButtonPressed(int evt_id)
     }
     else if (evt_id == EVENT_MAINEDITOR_TOGGLEREPLACE) {
         caller->replaceAlphaMode = !caller->replaceAlphaMode;
-        editorReplaceBtn->fill = caller->replaceAlphaMode ? Fill::Gradient(0xD0000000, 0xD0000000, 0x40FFFFFF, 0x40FFFFFF) : Fill::Solid(0xD0000000);
+        editorReplaceBtn->fill = caller->replaceAlphaMode ? optionActiveBtn.f : optionBtn.f;
     }
     else if (evt_id == EVENT_MAINEDITOR_TOGGLEINVERTPATTERN) {
         caller->invertPattern = !caller->invertPattern;
-        editorInvPatternBtn->fill = caller->invertPattern ? Fill::Gradient(0xD0000000, 0xD0000000, 0x40FFFFFF, 0x40FFFFFF) : Fill::Solid(0xD0000000);
+        editorInvPatternBtn->fill = caller->invertPattern ? optionActiveBtn.f : optionBtn.f;
     }
 }
 
 
 void EditorBrushPicker::updateActiveBrushButton(BaseBrush* id)
 {
+    static VisualConfigFill fillBrushBtn = VisualConfigFill("maineditor/brushpicker/tool_bg");
+    static VisualConfigFill fillBrushSelectedBtn = VisualConfigFill("maineditor/brushpicker/tool_selected_bg");
+    static VisualConfigFill fillBrushAltBtn = VisualConfigFill("maineditor/brushpicker/tool_withrightclick_bg");
+    static VisualConfigFill fillBrushSelectedAltBtn = VisualConfigFill("maineditor/brushpicker/tool_selected_withrightclick_bg");
+
     for (auto& [brush, btn] : brushButtons) {
         bool hasRightClickAction = brush->overrideRightClick();
-        btn->fill = hasRightClickAction ? Fill::Gradient(0xD0000000, 0xD0000000, 0xD0000000, 0xD000AEFF)
-            : Fill::Gradient(0xD0000000, 0xD0000000, 0xD0000000, 0xD0505050);
+        btn->fill = hasRightClickAction ? fillBrushAltBtn.f : fillBrushBtn.f;
 
         if (id == brush) {
-            btn->fill = Fill::Gradient(0x80FFFFFF, 0x40FFFFFF, 0x40FFFFFF, brush->overrideRightClick() ? 0xD000AEFF : 0x40000000);
+            btn->fill = brush->overrideRightClick() ? fillBrushSelectedAltBtn.f : fillBrushSelectedBtn.f;
         }
     }
 }
 
 void EditorBrushPicker::updateActivePatternButton()
 {
+    static VisualConfigFill fillPatternBtn = VisualConfigFill("maineditor/brushpicker/pattern_bg");
+    static VisualConfigFill fillPatternActiveBtn = VisualConfigFill("maineditor/brushpicker/pattern_active_bg");
+
     for (int x = 0; x < patternButtons.size(); x++) {
-        patternButtons[x]->fill = caller->isPatternActive(g_patterns[x]) ? Fill::Gradient(0x80000000, 0x80000000, 0x80FFFFFF, 0x80FFFFFF)
-                                                     : FILL_BUTTON_CHECKED_DEFAULT;
+        patternButtons[x]->fill = caller->isPatternActive(g_patterns[x]) ? fillPatternActiveBtn.f : fillPatternBtn.f;
     }
     patternPanelBtn->icon = caller->activePatterns.front()->cachedIcon;
 }

@@ -33,6 +33,16 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"maineditor/bg_alt", Fill::Gradient(0xFFDFDFDF,0xFFDFDFDF,0xFFDFDFDF,0xFF808080).serialize()},
     {"maineditor/comments/fill", Fill::Gradient(0xA0000000, 0xA0000000, 0x70000000, 0x70000000).serialize()},
     {"maineditor/colorpicker/bg_autocolor", "1"},
+    {"maineditor/brushpicker/tool_bg", Fill::Gradient(0xD0000000, 0xD0000000, 0xD0000000, 0xD0505050).serialize()},
+    {"maineditor/brushpicker/tool_withrightclick_bg", Fill::Gradient(0xD0000000, 0xD0000000, 0xD0000000, 0xD000AEFF).serialize()},
+    {"maineditor/brushpicker/tool_selected_bg", Fill::Gradient(0x80FFFFFF, 0x40FFFFFF, 0x40FFFFFF, 0x40000000).serialize()},
+    {"maineditor/brushpicker/tool_selected_withrightclick_bg", Fill::Gradient(0x80FFFFFF, 0x40FFFFFF, 0x40FFFFFF, 0xD000AEFF).serialize()},
+    {"maineditor/brushpicker/tool_border", "50FFFFFF"},
+    {"maineditor/brushpicker/tool_withrightclick_border", "8000AEFF"},
+    {"maineditor/brushpicker/pattern_active_bg", Fill::Gradient(0x80000000, 0x80000000, 0x80FFFFFF, 0x80FFFFFF).serialize()},
+    {"maineditor/brushpicker/pattern_bg", Fill::Solid(0xD0000000).serialize()},
+    {"maineditor/brushpicker/option_active_bg", Fill::Gradient(0xD0000000, 0xD0000000, 0xD0606060, 0xD0606060).serialize()},
+    {"maineditor/brushpicker/option_bg", Fill::Solid(0xD0000000).serialize()},
     {"maineditor/layerpicker/hide_active_fill", Fill::Gradient(0x00FFFFFF, 0x70FFFFFF, 0x00FFFFFF, 0x70FFFFFF).serialize()},
     {"maineditor/layerpicker/active_layer_fill", Fill::Gradient(0x70FFFFFF, 0x00FFFFFF, 0x70FFFFFF, 0x00FFFFFF).serialize()},
     {"maineditor/framepicker/playpause_button/paused", Fill::Solid(0xA0000000).serialize()},
@@ -122,6 +132,8 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["maineditor/accent_alt"] = frmt("{:08X}", backgroundDeep);
     r["maineditor/canvas_border_alt"] = frmt("{:08X}", backgroundDeep);
     r["notification/bg"] = frmt("{:08X}", backgroundDeep);
+    r["maineditor/brushpicker/option_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xD0)).serialize();
+    r["maineditor/brushpicker/pattern_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xD0)).serialize();
 
     //background
     r["ui/panel/bg_unfocused_blurbehind"] = Fill::Solid(modAlpha(background, 0x90)).serialize();
@@ -156,6 +168,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["window/frameless/window_button_icon"] = frmt("{:08X}", foreground);
     r["notification/text_title"] = frmt("{:08X}", foreground);
     r["notification/text_msg"] = frmt("{:08X}", modAlpha(foreground, 0xD0));
+    r["maineditor/brushpicker/tool_border"] = frmt("{:08X}", modAlpha(foreground, 0x50));
 
     //mix of multiple
     if (generateGradients) {
@@ -207,6 +220,30 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
             alphaBlend(backgroundDeep, modAlpha(foreground, 0x20)), 
             modAlpha(backgroundDeep, 0xD0), 
             modAlpha(backgroundDeep, 0xD0)).serialize();
+
+        r["maineditor/brushpicker/tool_bg"] = Fill::Gradient(
+            modAlpha(backgroundDeep, 0xD0), 
+            modAlpha(backgroundDeep, 0xD0), 
+            modAlpha(backgroundDeep, 0xD0), 
+            modAlpha(alphaBlend(backgroundDeep, modAlpha(foreground, 0x50)), 0xD0)).serialize();
+
+        r["maineditor/brushpicker/tool_selected_bg"] = Fill::Gradient(
+            modAlpha(foreground, 0x80),
+            modAlpha(foreground, 0x40),
+            modAlpha(foreground, 0x40),
+            modAlpha(backgroundDeep, 0x40)).serialize();
+
+        r["maineditor/brushpicker/option_active_bg"] = Fill::Gradient(
+            modAlpha(backgroundDeep, 0xD0),
+            modAlpha(backgroundDeep, 0xD0),
+            modAlpha(alphaBlend(backgroundDeep, modAlpha(foreground, 0x60)), 0xD0),
+            modAlpha(alphaBlend(backgroundDeep, modAlpha(foreground, 0x60)), 0xD0)).serialize();
+
+        r["maineditor/brushpicker/pattern_active_bg"] = Fill::Gradient(
+            modAlpha(backgroundDeep, 0x80),
+            modAlpha(backgroundDeep, 0x80),
+            modAlpha(foreground, 0x80),
+            modAlpha(foreground, 0x80)).serialize();
     }
     else {
         r["ui/tabs/bg_focused"] = Fill::Solid(background).serialize();
@@ -219,6 +256,10 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
         r["maineditor/layerpicker/hide_active_fill"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
         r["launchpad/last_open_files/bg"] = Fill::Solid(background).serialize();
         r["window/frameless/window_button"] = Fill::Solid(backgroundDeep).serialize();
+        r["maineditor/brushpicker/tool_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xD0)).serialize();
+        r["maineditor/brushpicker/tool_selected_bg"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
+        r["maineditor/brushpicker/option_active_bg"] = Fill::Solid(modAlpha(foreground, 0x60)).serialize();
+        r["maineditor/brushpicker/pattern_active_bg"] = Fill::Solid(modAlpha(foreground, 0x80)).serialize();
     }
 
     return r;
