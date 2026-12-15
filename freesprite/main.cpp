@@ -187,7 +187,7 @@ SDL_Surface* IMGLoadAssetToSurface(std::string path, SDL_Renderer* rd) {
     SDL_Surface* srf = NULL;
     for (auto& path : pathList) {
         std::string pathUTF8 = convertStringToUTF8OnWin32(path);
-        Layer* l = loadAnyIntoFlat(pathUTF8);
+        Layer* l = loadAnyIntoFlat(pathUTF8, NULL, g_noLogProgressReport);
         //srf = IMG_Load(pathUTF8.c_str());
         if (l != NULL) {
             srf = l->toSDLSurface();

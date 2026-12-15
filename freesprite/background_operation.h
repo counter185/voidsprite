@@ -56,6 +56,13 @@ class PrintOnlyProgressReport : public OperationProgressReport {
 
 };
 
+class NoLogProgressReport : public OperationProgressReport {
+    public:
+    void enterSection(std::string name) override {}
+    void exitSection() override {}
+    void updateLastSection(std::string newName) override {}
+};
+
 
 inline std::atomic<bool> g_bgOpRunning = false;
 inline std::atomic<double> g_bgOpProgress = 0.0;
@@ -63,6 +70,7 @@ inline bool threadSet = false;
 inline std::thread g_bgOpThread;
 inline OperationProgressReport* g_bgOpProgressReport = new OperationProgressReport();
 inline PrintOnlyProgressReport* g_printOnlyProgressReport = new PrintOnlyProgressReport();
+inline NoLogProgressReport* g_noLogProgressReport = new NoLogProgressReport();
 inline Timer64 g_bgOpStartTimer;
 
 inline std::recursive_mutex mainThreadOpMutex;
