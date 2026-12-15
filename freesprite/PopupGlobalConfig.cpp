@@ -159,7 +159,7 @@ PopupGlobalConfig::PopupGlobalConfig()
         downscale,
         new UIDynamicLabel([]() { return frmt("{}% ({}x{})", 
             g_currentWindow->renderScale * 100, g_currentWindow->unscaledWindowSize.x, g_currentWindow->unscaledWindowSize.y); },
-            {}, 14, 0xFF808080)
+            14, 0xFF808080)
     }));
 
     uiScaleWhole = (int)(g_config.uiScale * 100);
@@ -256,10 +256,29 @@ PopupGlobalConfig::PopupGlobalConfig()
         }
         g_loadVisualConfig(convertStringOnWin32(g_config.customVisualConfigPath));
         g_reloadFonts();
+        VisualConfigObserver::notifyAll();
     };
     dd2->text = fileNameFromPath(visualConfigValue("meta/name"));
-    tabVisualStack->addWidgetNoRecalc(UIStackPanel::Horizontal(20, 
-        {new UILabel(TL("vsp.config.opt.visualconfig")), visualTabHAlign->alignPoint(), dd2}));
+
+    static VisualConfigValue vcMetaDesc = VisualConfigValue("meta/description");
+    static VisualConfigValue vcMetaAuthor = VisualConfigValue("meta/author");
+
+    UIDynamicLabel* authorLabel = new UIDynamicLabel([]() {return "by " + vcMetaAuthor.v; }, 14);
+    UIDynamicLabel* descLabel = new UIDynamicLabel([]() {return vcMetaDesc.v; }, 14);
+    authorLabel->color.a = descLabel->color.a = 0x70;
+
+    tabVisualStack->addWidgetNoRecalc(
+        UIStackPanel::Vertical(1, {
+            UIStackPanel::Horizontal(20, {new UILabel(TL("vsp.config.opt.visualconfig")), visualTabHAlign->alignPoint(), dd2}),
+            UIStackPanel::Horizontal(5, {
+                Panel::Space(40,1),
+                UIStackPanel::Vertical(4, {
+                    authorLabel,
+                    descLabel,
+                    Panel::Space(1, 10)
+                })
+            })
+        }));
 
 
     UICheckbox* smoothFontCheckbox = optionCheckbox(TL("vsp.config.opt.smoothfonts"), TL("vsp.config.opt.smoothfonts.desc"), &g_config.smoothFonts, &posInTab);

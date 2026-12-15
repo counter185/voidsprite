@@ -1,15 +1,17 @@
 #include <fstream>
+#include <unordered_set>
 
 #include "globals.h"
 #include "visual_config.h"
 #include "mathops.h"
+#include "Notification.h"
 #include "json/json.hpp"
 
 std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"meta/ver", "1"},
     {"meta/name", "void" UTF8_DIAMOND "sprite default"},
     {"meta/description", UTF8_EMPTY_DIAMOND "voidsprite's default visual configuration"},
-    {"meta/author", "your name here"},
+    {"meta/author", "voidsprite developers"},
     {"general/font", ""},
     {"general/icon_color_mod", "FFFFFFFF"},
     {"tooltips/fill", Fill::Gradient(0xFF000000, 0xFF000000, 0xD0000000, 0xD0000000).serialize()},
@@ -84,6 +86,9 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"window/frameless/window_button_icon", "FFFFFFFF"},
     {"window/frameless/window_button_highlight", Fill::Gradient(0xD0303030, 0xD0303030, 0xD0606060, 0xD0606060).serialize()},
     {"window/frameless/window_close_button_highlight", Fill::Gradient(0xD0300000, 0xD0300000, 0xD0600000, 0xD0600000).serialize()},
+    {"notification/bg", "F0000000"},
+    {"notification/text_title", "FFFFFFFF"},
+    {"notification/text_msg", "D0FFFFFF"},
 };
 
 std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(nlohmann::json& simpleObj) {
@@ -116,13 +121,14 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["ui/tabs/bg_unfocused"] = Fill::Solid(modAlpha(backgroundDeep, 0xB0)).serialize();
     r["maineditor/accent_alt"] = frmt("{:08X}", backgroundDeep);
     r["maineditor/canvas_border_alt"] = frmt("{:08X}", backgroundDeep);
+    r["notification/bg"] = frmt("{:08X}", backgroundDeep);
 
     //background
     r["ui/panel/bg_unfocused_blurbehind"] = Fill::Solid(modAlpha(background, 0x90)).serialize();
     r["ui/panel/bg_focused_blurbehind"] = Fill::Solid(modAlpha(background, 0xA0)).serialize();
-    r["ui/panel/bg_unfocused"] = Fill::Solid(modAlpha(background, 0xA0)).serialize();
-    r["ui/panel/bg_focused"] = Fill::Solid(modAlpha(background, 0xB0)).serialize();
-    r["popup/bg"] = Fill::Solid(background).serialize();
+    r["ui/panel/bg_unfocused"] = Fill::Solid(modAlpha(background, 0xB0)).serialize();
+    r["ui/panel/bg_focused"] = Fill::Solid(modAlpha(background, 0xC0)).serialize();
+    r["popup/bg"] = Fill::Solid(modAlpha(background, 0xD0)).serialize();
 
     //foreground
     r["launchpad/effects_color"] = frmt("{:08X}", foreground);
@@ -148,6 +154,8 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["window/frameless/frame"] = frmt("{:08X}", modAlpha(foreground, 0x30));
     r["window/frameless/window_button_border"] = frmt("{:08X}", modAlpha(foreground, 0x30));
     r["window/frameless/window_button_icon"] = frmt("{:08X}", foreground);
+    r["notification/text_title"] = frmt("{:08X}", foreground);
+    r["notification/text_msg"] = frmt("{:08X}", modAlpha(foreground, 0xD0));
 
     //mix of multiple
     if (generateGradients) {
@@ -216,6 +224,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     return r;
 }
 
+std::vector<VisualConfigObserver*> VisualConfigObserver::observers = {};
 std::map<SDL_Renderer*, std::map<std::string, SDL_Texture*>> visualConfigTextureCache = {};
 
 std::unordered_map<std::string, std::string> customVisualConfig = {};
@@ -273,7 +282,7 @@ void evalVisualConfigJsonTree(nlohmann::json& object, std::unordered_map<std::st
             evalVisualConfigJsonTree(value, target, jsonPathNow + key + "/");
         }
         else {
-            logprintf("Unknown type in visual config JSON: %s\n", value.dump().c_str());
+            logerr(frmt("Unknown type in visual config JSON: {}", value.dump().c_str()));
         }
     }
 }
@@ -294,6 +303,7 @@ std::unordered_map<std::string, std::string> loadVisualConfig(PlatformNativePath
         }
         catch (std::exception& e) {
             logerr(frmt("Error reading visual configuration {}:\n  {}", convertStringToUTF8OnWin32(path), e.what()));
+            g_addNotificationFromThread(ErrorNotification(frmt("Error reading {}", fileNameFromPath(convertStringToUTF8OnWin32(path))), e.what()));
             return {};
         }
     }
@@ -337,7 +347,7 @@ std::vector<VisualConfigMeta> g_getAvailableVisualConfigs()
                     ret.push_back(meta);
                 }
                 catch (std::exception& e) {
-                    logprintf("Error loading visual config %s: %s\n", convertStringToUTF8OnWin32(vc).c_str(), e.what());
+                    logerr(frmt("Error loading visual config {}: {}", convertStringToUTF8OnWin32(vc), e.what()));
                     continue;
                 }
             }
@@ -394,7 +404,7 @@ void serializeVisualConfig(std::unordered_map<std::string, std::string>& conf, s
         fileout << j.dump(4);
     }
     else {
-        logprintf("Error opening file for writing: %s\n", path.c_str());
+        logerr(frmt("Error opening file for writing: {}", path));
     }
     fileout.close();
 }

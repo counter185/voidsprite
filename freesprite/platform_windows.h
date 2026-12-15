@@ -430,7 +430,7 @@ FILE* platformOpenFile(PlatformNativePathString path, PlatformNativePathString m
     FILE* ret;
     errno_t err = _wfopen_s(&ret, path.c_str(), mode.c_str());
     if (err != 0) {
-        logprintf("Error opening file: %i\n", err);
+        logerr(frmt("Error opening file: {}", err));
     }
     return ret;
 }

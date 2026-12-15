@@ -55,12 +55,16 @@ void ScreenWideNavBar::render(XY position) {
     wxWidth = g_windowW;
 
     //fill navbar background
-    static Fill bgUnfocused = visualConfigFill("navbar/bg_unfocused");
-    static Fill bgFocused = visualConfigFill("navbar/bg_focused");
+    static VisualConfigFill bgUnfocused = VisualConfigFill("navbar/bg_unfocused");
+    static VisualConfigFill bgFocused = VisualConfigFill("navbar/bg_focused");
 
-    static SDL_Color iconColorMod = visualConfigColor("general/icon_color_mod");
-    static SDL_Color sectionHintColor = visualConfigColor("navbar/sectionhint");
-    static SDL_Color actionHintColor = visualConfigColor("navbar/actionhint");
+    static VisualConfigColor iconColorModC = VisualConfigColor("general/icon_color_mod");
+    static VisualConfigColor sectionHintColorC = VisualConfigColor("navbar/sectionhint");
+    static VisualConfigColor actionHintColorC = VisualConfigColor("navbar/actionhint");
+
+    SDL_Color iconColorMod = iconColorModC;;
+    SDL_Color sectionHintColor = sectionHintColorC;
+    SDL_Color actionHintColor = actionHintColorC;
 
     SDL_Rect r = SDL_Rect{ 0,0,g_windowW, wxHeight };
     (focused ? bgFocused : bgUnfocused).fill(r);

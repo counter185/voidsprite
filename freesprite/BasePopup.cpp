@@ -52,7 +52,7 @@ void BasePopup::renderPopupWindow()
 {
     SDL_Rect bgRect = getPopupAnimatedRect();
 
-    static Fill popupBgFill = visualConfigFill("popup/bg");
+    static VisualConfigFill popupBgFill = VisualConfigFill("popup/bg");
     popupBgFill.fill(bgRect);
 
     u8 alpha = 0x30;

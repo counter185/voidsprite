@@ -91,7 +91,7 @@ EditorFramePicker::EditorFramePicker(MainEditor* caller)
         Panel::Space(6,2),
         new UILabel("MS per frame"),
         msPerFrameInput,
-        new UIDynamicLabel([]() { return frmt("(@{})",(int)(1.0 / ixmax(1,main_getLastFPS()) * 1000)); },{0,0}, 12)
+        new UIDynamicLabel([]() { return frmt("(@{})",(int)(1.0 / ixmax(1,main_getLastFPS()) * 1000)); }, 12)
     });
 
     UINumberInputField* backtraceInput = new UINumberInputField(&parent->ssne.backtraceFrames);

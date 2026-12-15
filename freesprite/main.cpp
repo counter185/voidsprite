@@ -180,7 +180,7 @@ SDL_Surface* IMGLoadAssetToSurface(std::string path, SDL_Renderer* rd) {
     std::vector<PlatformNativePathString> pathList;
     if (!g_usingDefaultVisualConfig()) {
         PlatformNativePathString vcRoot = g_getCustomVisualConfigRoot();
-        pathList.push_back(vcRoot + convertStringOnWin32(VOIDSPRITE_ASSETS_SUBDIR + path));
+        pathList.push_back(vcRoot + convertStringOnWin32("/" VOIDSPRITE_ASSETS_SUBDIR + path));
         pathList.push_back(vcRoot + convertStringOnWin32("/" + path));
     }
     pathList.push_back(convertStringOnWin32(pathInProgramDirectory(VOIDSPRITE_ASSETS_SUBDIR + path)));

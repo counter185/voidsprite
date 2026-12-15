@@ -41,8 +41,11 @@ class UIDynamicLabel : public UILabel {
 public:
     std::function<std::string()> getTextFunction = []() { return ""; };
 
-    UIDynamicLabel(std::function<std::string()> func, XY pos = { 0,0 }, int size = 18, u32 color = 0xFFFFFFFF) 
-        : UILabel("", pos, size, color), getTextFunction(func) {}
+    UIDynamicLabel(std::function<std::string()> func, int size = 18) 
+        : UILabel("", {}, size), getTextFunction(func) {}
+
+    UIDynamicLabel(std::function<std::string()> func, int size, u32 color) 
+        : UILabel("", {}, size, color), getTextFunction(func) {}
 
     void render(XY pos) override {
         text = getTextFunction();

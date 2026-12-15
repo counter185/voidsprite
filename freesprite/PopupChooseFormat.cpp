@@ -35,12 +35,14 @@ void PopupChooseFormat::buildFormatList() {
             newButton->subWidgets.addDrawable(btn);
 
             UILabel* extLabel = new UILabel(f.extension, { g_fnt->StatStringDimensions(f.name, 22).x + 20, 5 }, 16);
-            extLabel->color = SDL_Color{ 255,255,255, 100 };
+            extLabel->color = btn->colorTextUnfocused;
+            extLabel->color.a = 100;
             newButton->subWidgets.addDrawable(extLabel);
 
             if (!f.description.empty()) {
                 UILabel* descLabel = new UILabel(f.description, { 8, 28 }, 15);
-                descLabel->color = SDL_Color{ 255,255,255, 130 };
+                descLabel->color = btn->colorTextUnfocused;
+                extLabel->color.a = 130;
                 newButton->subWidgets.addDrawable(descLabel);
             }
 

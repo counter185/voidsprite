@@ -196,7 +196,8 @@ void StartScreen::render()
     renderBackground();
 
     SDL_Rect logoRect = SDL_Rect{ 4, g_windowH - 4 - 40 * 4 * NSCALE, 128 * 4 * NSCALE, 40 * 4 * NSCALE };
-    static SDL_Color iconColorMod = visualConfigColor("general/icon_color_mod");
+    static VisualConfigColor iconColorModC = VisualConfigColor("general/icon_color_mod");
+    SDL_Color iconColorMod = iconColorModC;
     SDL_Texture* logoTexture = g_mainlogo->get();
     SDL_SetTextureColorMod(logoTexture, iconColorMod.r, iconColorMod.g, iconColorMod.b);
     SDL_RenderCopy(g_rd, logoTexture, NULL, &logoRect);
@@ -617,7 +618,7 @@ void StartScreen::renderFileDropAnim()
 
 void StartScreen::renderBackground()
 {
-    static Fill backgroundFill = visualConfigFill("launchpad/bg");
+    static VisualConfigFill backgroundFill = VisualConfigFill("launchpad/bg");
     backgroundFill.fill({ 0,0,g_windowW,g_windowH });
 
     struct StartScreenEffect {
@@ -641,7 +642,8 @@ void StartScreen::renderBackground()
         effects.push_back(e);
     }
 
-    static SDL_Color vfxColor = visualConfigColor("launchpad/effects_color");
+    static VisualConfigColor vfxColorC = VisualConfigColor("launchpad/effects_color");
+    SDL_Color vfxColor = vfxColorC.c;
 
     for (int x = 0; x < effects.size(); x++) {
         bool remove = false;

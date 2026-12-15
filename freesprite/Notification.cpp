@@ -46,7 +46,14 @@ void g_renderNotifications()
         int notifY = r.y;
 
         //background
-        SDL_SetRenderDrawColor(g_rd, 0, 0, 0, (uint8_t)(0xf0 * XM1PW3P1(notif.timer.percentElapsedTime(200) * (1.0 - notif.timer.percentElapsedTime(500, notif.duration - 500)))));
+        static VisualConfigColor bgColorC = VisualConfigColor("notification/bg");
+        SDL_Color bgColor = bgColorC;
+
+        SDL_SetRenderDrawColor(g_rd, 
+            bgColor.r, 
+            bgColor.g, 
+            bgColor.b, 
+            (u8)(bgColor.a * XM1PW3P1(notif.timer.percentElapsedTime(200) * (1.0 - notif.timer.percentElapsedTime(500, notif.duration - 500)))));
         SDL_RenderFillRect(g_rd, &r);
 
         //animated border lines
@@ -99,10 +106,30 @@ void g_renderNotifications()
         }
 
         //text
+        static VisualConfigColor colorNotifTitleC = VisualConfigColor("notification/text_title");
+        static VisualConfigColor colorNotifMsgC = VisualConfigColor("notification/text_msg");
+        SDL_Color colorNotifTitle = colorNotifTitleC;
+        SDL_Color colorNotifMsg = colorNotifMsgC;
+
+        colorNotifTitle.a = (u8)(colorNotifTitle.a
+            * XM1PW3P1(notif.timer.percentElapsedTime(200, 100))
+            * (1.0 - notif.timer.percentElapsedTime(500, notif.duration - 500)));
+        colorNotifMsg.a = (u8)(colorNotifMsg.a
+            * XM1PW3P1(notif.timer.percentElapsedTime(200, 150))
+            * (1.0 - notif.timer.percentElapsedTime(500, notif.duration - 500)));
+
         int notifTextMidpoint = notifY + (compactNotification ? 3 : 15);
         int fontSize = UISCALED(compactNotification ? 16 : 18);
-        g_fnt->RenderString(notif.title, textX, notif.message != "" ? notifY + UISCALED(5) : notifTextMidpoint, SDL_Color{ 255,255,255,(uint8_t)(0xff * XM1PW3P1(notif.timer.percentElapsedTime(200, 100)) * (1.0 - notif.timer.percentElapsedTime(500, notif.duration - 500))) }, fontSize);
-        g_fnt->RenderString(notif.message, textX, notif.title != "" ? notifY + UISCALED(30) : notifTextMidpoint, SDL_Color{ 255,255,255,(uint8_t)(0xd0 * XM1PW3P1(notif.timer.percentElapsedTime(200, 150)) * (1.0 - notif.timer.percentElapsedTime(500, notif.duration - 500))) }, fontSize - 2);
+        g_fnt->RenderString(notif.title, 
+            textX, 
+            notif.message != "" ? notifY + UISCALED(5) : notifTextMidpoint, 
+            colorNotifTitle, 
+            fontSize);
+        g_fnt->RenderString(notif.message, 
+            textX, 
+            notif.title != "" ? notifY + UISCALED(30) : notifTextMidpoint, 
+            colorNotifMsg,
+            fontSize - 2);
 
         //pulse outline
         if (g_config.vfxEnabled) {
