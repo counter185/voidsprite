@@ -17,16 +17,15 @@ void UIButton::render(XY pos)
         return;
     }
 
-    //SDL_Color bgColor = focused ? colorBGFocused : colorBGUnfocused;
-    
-    //SDL_SetRenderDrawColor(g_rd, bgColor.r, bgColor.g, bgColor.b, bgColor.a);
-    //SDL_RenderFillRect(g_rd, &drawrect);
     fill.fill(drawrect);
+
+    static VisualConfigColor focusHighlightColor = VisualConfigColor("ui/button/focushighlight");
+
     SDL_SetRenderDrawColor(g_rd, colorBorder.r, colorBorder.g, colorBorder.b, colorBorder.a);
     SDL_RenderDrawRect(g_rd, &drawrect);
 
-    SDL_SetRenderDrawColor(g_rd, 255, 255, 255, 0x40);
-    int offset = 4;
+    SDL_SetRenderDrawColor(g_rd, focusHighlightColor.r, focusHighlightColor.g, focusHighlightColor.b, focusHighlightColor.a);
+    int offset = UISCALED_UP(4);
     XY p1 = { drawrect.x + offset, drawrect.y + offset };
     XY p2 = { drawrect.x + drawrect.w - offset, drawrect.y + drawrect.h - offset };
     double hoverTime = !hoverTimer.started ? 0 

@@ -46,7 +46,12 @@ class VisualConfigColor : public VisualConfigObserver {
 protected:
     std::string key = "";
 public:
-    SDL_Color c = {};
+    union {
+        SDL_Color c = {};
+        struct {
+            u8 r, g, b, a;
+        };
+    };
 
     VisualConfigColor(std::string key) : key(key) {  
         onVisualConfigChanged();

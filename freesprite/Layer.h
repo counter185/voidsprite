@@ -134,7 +134,7 @@ public:
             LayerVariant newVariant = allocNewVariant();
             if (newVariant.pixelData != NULL) {
                 memcpy(newVariant.pixelData, copyTarget.pixelData, w * h * 4);
-                newVariant.name = copyTarget.name + " copy";
+                newVariant.name = frmt("{} ({})", copyTarget.name, layerData.size());
                 layerData.push_back(newVariant);
                 currentLayerVariant = layerData.size() - 1;
                 markLayerDirty();

@@ -334,7 +334,8 @@ void SplitSessionEditor::eventPopupClosed(int evt_id, BasePopup* popup)
 
 void SplitSessionEditor::drawBackground()
 {
-    renderGradient({ 0,0,g_windowW,g_windowH }, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF202020);
+    static VisualConfigFill bgFill = VisualConfigFill("general/otherscreen_bg");
+    bgFill.fill({ 0,0, g_windowW, g_windowH });
 }
 
 void SplitSessionEditor::drawTSSITooltips()
@@ -394,7 +395,7 @@ void SplitSessionEditor::setupWidgets()
 
     UILabel* l = new UILabel("Split sessions let you edit multiple images on one canvas.");
     l->position = {5, 50};
-    l->color = { 0xB0,0xB0,0xB0,0xff };
+    l->color.a = 0xB0;
     wxsManager.addDrawable(l);
 
     guideLabel = new UILabel("");

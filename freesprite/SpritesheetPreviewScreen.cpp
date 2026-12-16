@@ -268,9 +268,10 @@ void SpritesheetPreviewScreen::drawPreview(XY at, int scale, int which)
 
 void SpritesheetPreviewScreen::drawBackground()
 {
-    uint32_t colorBG1 = 0xFF000000;//| (sdlcolorToUint32(backgroundColor) == 0xFF000000 ? 0x000000 : 0xDFDFDF);
-    uint32_t colorBG2 = 0xFF000000 | 0x202020;//| (sdlcolorToUint32(backgroundColor) == 0xFF000000 ? 0x202020 : 0x808080);
-    renderGradient({ 0,0, g_windowW, g_windowH }, colorBG1, colorBG1, colorBG1, colorBG2);
+    static VisualConfigFill bgFill = VisualConfigFill("general/otherscreen_bg");
+    static VisualConfigColor bgLines = VisualConfigColor("general/otherscreen_bg_lines");
+
+    bgFill.fill({ 0,0, g_windowW, g_windowH });
 
     if (g_config.animatedBackground) {
         u64 now = g_config.animatedBackground >= 3 ? 0 : SDL_GetTicks64();
@@ -279,14 +280,14 @@ void SpritesheetPreviewScreen::drawBackground()
         int distance2 = UISCALED_UP(30);
         for (int y = -(1.0 - progress / 120000.0) * g_windowH; y < g_windowH; y += distance1) {
             if (y >= 0) {
-                SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x22);
+                SDL_SetRenderDrawColor(g_rd, bgLines.r, bgLines.g, bgLines.b, 0x22);
                 drawLine({ 0,y }, { g_windowW, y });
             }
         }
 
         for (int x = -(1.0 - (now % 100000) / 100000.0) * g_windowW; x < g_windowW; x += distance2) {
             if (x >= 0) {
-                SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x19);
+                SDL_SetRenderDrawColor(g_rd, bgLines.r, bgLines.g, bgLines.b, 0x19);
                 drawLine({ x, 0 }, { x, g_windowH });
             }
         }

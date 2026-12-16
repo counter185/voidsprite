@@ -14,6 +14,9 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"meta/author", "voidsprite developers"},
     {"general/font", ""},
     {"general/icon_color_mod", "FFFFFFFF"},
+    {"general/bottombar", Fill::Solid(0xB0000000).serialize()},
+    {"general/otherscreen_bg", Fill::Gradient(0xFF000000,0xFF000000,0xFF000000,0xFF202020).serialize()},
+    {"general/otherscreen_bg_lines", "FFFFFFFF"},
     {"tooltips/fill", Fill::Gradient(0xFF000000, 0xFF000000, 0xD0000000, 0xD0000000).serialize()},
     {"launchpad/bg_anim_allowed", "1"},
     {"launchpad/bg", Fill::Gradient(0xFF000000,0xFF000000,0xFF000000,0xFF202020).serialize()},
@@ -45,6 +48,7 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"maineditor/brushpicker/option_bg", Fill::Solid(0xD0000000).serialize()},
     {"maineditor/layerpicker/hide_active_fill", Fill::Gradient(0x00FFFFFF, 0x70FFFFFF, 0x00FFFFFF, 0x70FFFFFF).serialize()},
     {"maineditor/layerpicker/active_layer_fill", Fill::Gradient(0x70FFFFFF, 0x00FFFFFF, 0x70FFFFFF, 0x00FFFFFF).serialize()},
+    {"maineditor/layerpicker/active_variant_fill", Fill::Gradient(0x00FFFFFF, 0x70FFFFFF, 0x00FFFFFF, 0x70FFFFFF).serialize()},
     {"maineditor/framepicker/playpause_button/paused", Fill::Solid(0xA0000000).serialize()},
     {"maineditor/framepicker/playpause_button/playing", Fill::Gradient(0xA0909090, 0xA0000000, 0xA0909090, 0xA0000000).serialize()},
     {"maineditor/framepicker/active_frame_fill", Fill::Gradient(0x80FFFFFF, 0x80FFFFFF, 0x20FFFFFF, 0x20FFFFFF).serialize()},
@@ -56,6 +60,8 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"popup/filepicker/symlink_color", "FFC3DBFF"},
     {"ui/label/color", "FFFFFFFF"},
     {"ui/slider/bg", Fill::Solid(0xA0000000).serialize()},
+    {"ui/slider/border_focused", "80FFFFFF"},
+    {"ui/slider/border_unfocused", "30FFFFFF"},
     {"ui/slider/ind_shadow", "FF000000"},
     {"ui/slider/ind_body", "FFFFFFFF"},
     {"ui/tabs/bg_unfocused", Fill::Solid(0xB0000000).serialize()},
@@ -74,6 +80,7 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"ui/scrollpanel/handle_border", "A0FFFFFF"},
     {"ui/button/bg", Fill::Solid(0xD0000000).serialize()},
     {"ui/button/border", "30FFFFFF"},
+    {"ui/button/focushighlight", "40FFFFFF"},
     {"ui/button/text_focused", "D0FFFFFF"},
     {"ui/button/text_unfocused", "FFFFFFFF"},
     {"ui/textfield/bg", Fill::Solid(0xFF000000).serialize()},
@@ -82,7 +89,9 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"ui/dropdown/bg", Fill::Solid(0xD0000000).serialize()},
     {"ui/dropdown/bg_highlight", Fill::Gradient(0x10FFFFFF, 0x00FFFFFF, 0x10FFFFFF, 0x00FFFFFF).serialize()},
     {"ui/dropdown/text", "D0FFFFFF"},
-    {"ui/dropdown/border", "30FFFFFF"},
+    {"ui/dropdown/border", "30FFFFFF"}, 
+    {"ui/dropdown/indicator", "FFFFFFFF"}, 
+    {"ui/checkbox/checkmark", "FFFFFFFF"},
     {"actionbar/bg", Fill::Gradient(0x80000000, 0x80000000, 0x60000000, 0x60000000).serialize()},
     {"actionbar/separator", "40FFFFFF"},
     {"navbar/bg_unfocused", Fill::Solid(0x90000000).serialize()},
@@ -90,6 +99,7 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"navbar/button/bg", Fill::Gradient(0x70424242, 0x70424242, 0x70000000, 0x70000000).serialize()},
     {"navbar/sectionhint", "FFC8C8C8"},
     {"navbar/actionhint", "FFE6E6E6"},
+    {"navbar/action_bg", Fill::Gradient(0xEA121212, 0xEA121212, 0xEA000000, 0xEA000000).serialize()},
     {"window/frameless/frame", "30FFFFFF"},
     {"window/frameless/window_button", Fill::Gradient(0xD0202020, 0xD0202020, 0xD0000000, 0xD0000000).serialize()},
     {"window/frameless/window_button_border", "30FFFFFF"},
@@ -134,6 +144,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["notification/bg"] = frmt("{:08X}", backgroundDeep);
     r["maineditor/brushpicker/option_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xD0)).serialize();
     r["maineditor/brushpicker/pattern_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xD0)).serialize();
+    r["general/bottombar"] = Fill::Solid(modAlpha(backgroundDeep, 0xB0)).serialize();
 
     //background
     r["ui/panel/bg_unfocused_blurbehind"] = Fill::Solid(modAlpha(background, 0x90)).serialize();
@@ -169,6 +180,12 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["notification/text_title"] = frmt("{:08X}", foreground);
     r["notification/text_msg"] = frmt("{:08X}", modAlpha(foreground, 0xD0));
     r["maineditor/brushpicker/tool_border"] = frmt("{:08X}", modAlpha(foreground, 0x50));
+    r["ui/checkbox/checkmark"] = frmt("{:08X}", foreground);
+    r["ui/dropdown/indicator"] = frmt("{:08X}", foreground);
+    r["ui/slider/border_focused"] = frmt("{:08X}", modAlpha(foreground, 0x80));
+    r["ui/slider/border_unfocused"] = frmt("{:08X}", modAlpha(foreground, 0x30));
+    r["general/otherscreen_bg_lines"] = frmt("{:08X}", foreground);
+    r["ui/button/focushighlight"] = frmt("{:08X}", modAlpha(foreground, 0x40));
 
     //mix of multiple
     if (generateGradients) {
@@ -186,6 +203,8 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
 
         r["maineditor/bg"] = Fill::Gradient(backgroundDeep, backgroundDeep, backgroundDeep, alphaBlend(backgroundDeep, modAlpha(foreground, 0x20))).serialize();
 
+        r["general/otherscreen_bg"] = Fill::Gradient(backgroundDeep, backgroundDeep, backgroundDeep, alphaBlend(backgroundDeep, modAlpha(foreground, 0x20))).serialize();
+
         r["maineditor/bg_alt"] = Fill::Gradient(
             alphaBlend(foreground, 0x20000000), 
             alphaBlend(foreground, 0x20000000), 
@@ -202,6 +221,12 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
             modAlpha(foreground, 0x00),
             modAlpha(foreground, 0x70),
             modAlpha(foreground, 0x00)).serialize();
+
+        r["maineditor/layerpicker/active_variant_fill"] = Fill::Gradient(
+            modAlpha(foreground, 0x00),
+            modAlpha(foreground, 0x70),
+            modAlpha(foreground, 0x00),
+            modAlpha(foreground, 0x70)).serialize();
 
         r["maineditor/layerpicker/hide_active_fill"] = Fill::Gradient(
             modAlpha(foreground, 0x00),
@@ -244,15 +269,23 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
             modAlpha(backgroundDeep, 0x80),
             modAlpha(foreground, 0x80),
             modAlpha(foreground, 0x80)).serialize();
+
+        r["navbar/action_bg"] = Fill::Gradient(
+            modAlpha(alphaBlend(backgroundDeep, modAlpha(foreground, 0x12)), 0xEA), 
+            modAlpha(alphaBlend(backgroundDeep, modAlpha(foreground, 0x12)), 0xEA), 
+            modAlpha(backgroundDeep, 0xEA), 
+            modAlpha(backgroundDeep, 0xEA)).serialize();
     }
     else {
         r["ui/tabs/bg_focused"] = Fill::Solid(background).serialize();
         r["navbar/button/bg"] = Fill::Solid(backgroundDeep).serialize();
         r["launchpad/bg"] = Fill::Solid(backgroundDeep).serialize();
         r["maineditor/bg"] = Fill::Solid(backgroundDeep).serialize();
+        r["general/otherscreen_bg"] = Fill::Solid(backgroundDeep).serialize();
         r["maineditor/bg_alt"] = Fill::Solid(alphaBlend(foreground, 0x20000000)).serialize();
         r["ui/dropdown/bg_highlight"] = Fill::None().serialize();
         r["maineditor/layerpicker/active_layer_fill"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
+        r["maineditor/layerpicker/active_variant_fill"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
         r["maineditor/layerpicker/hide_active_fill"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
         r["launchpad/last_open_files/bg"] = Fill::Solid(background).serialize();
         r["window/frameless/window_button"] = Fill::Solid(backgroundDeep).serialize();
@@ -260,6 +293,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
         r["maineditor/brushpicker/tool_selected_bg"] = Fill::Solid(modAlpha(foreground, 0x70)).serialize();
         r["maineditor/brushpicker/option_active_bg"] = Fill::Solid(modAlpha(foreground, 0x60)).serialize();
         r["maineditor/brushpicker/pattern_active_bg"] = Fill::Solid(modAlpha(foreground, 0x80)).serialize();
+        r["navbar/action_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xEA)).serialize();
     }
 
     return r;

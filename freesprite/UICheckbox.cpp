@@ -39,8 +39,11 @@ void UICheckboxButton::render(XY pos) {
 
     int offsW = UISCALED(10);
 
+    static VisualConfigColor checkboxColorC = VisualConfigColor("ui/checkbox/checkmark");
+    SDL_Color c = checkboxColorC;
+
     SDL_Rect r = { pos.x + position.x + offsW/2, pos.y + position.y + offsW/2, wxWidth - offsW, wxHeight - offsW };
-    SDL_SetRenderDrawColor(g_rd, 255, 255, 255, 255);
+    SDL_SetRenderDrawColor(g_rd, c.r, c.g, c.b, c.a);
 
     XY lineP1 = { r.x, r.y + r.h / 2 };
     XY lineP2 = { r.x + r.w / 3, r.y + r.h / 5 * 4 };

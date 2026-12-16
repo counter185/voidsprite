@@ -58,9 +58,13 @@ void UISlider::drawPosIndicator(XY origin) {
 
 void UISlider::render(XY pos)
 {
+    static VisualConfigColor colorBorderFocused = VisualConfigColor("ui/slider/border_focused");
+    static VisualConfigColor colorBorderUnfocused = VisualConfigColor("ui/slider/border_unfocused");
+    SDL_Color borderColor = focused ? colorBorderFocused : colorBorderUnfocused;
+
     SDL_Rect drawrect = { pos.x, pos.y, wxWidth, wxHeight };
     backgroundFill.fill(drawrect);
-    SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, focused ? 0x80 : 0x30);
+    SDL_SetRenderDrawColor(g_rd, borderColor.r, borderColor.g, borderColor.b, borderColor.a);
     SDL_RenderDrawRect(g_rd, &drawrect);
     drawPosIndicator(pos);
 }

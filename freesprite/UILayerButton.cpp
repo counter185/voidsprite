@@ -169,6 +169,6 @@ LayerVariantButton::LayerVariantButton(Layer* l, int variantIndex) : UIButton(),
     wxHeight = 24;
     fontSize = 14;
     if (l->currentLayerVariant == variantIndex) {
-        fill = Fill::Gradient(0x00FFFFFF, 0x70FFFFFF, 0x00FFFFFF, 0x70FFFFFF);
+        fill = visualConfigFill("maineditor/layerpicker/active_variant_fill");
     }
 }

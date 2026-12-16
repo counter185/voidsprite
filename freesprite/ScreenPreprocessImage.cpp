@@ -174,7 +174,8 @@ void ScreenPreprocessImage::eventFileOpen(int evt_id, PlatformNativePathString n
 
 void ScreenPreprocessImage::renderBackground()
 {
-    Fill::Gradient(0xFF000000, 0xFF000000, 0xFF000000, 0xFF303030).fill({ 0, 0, g_windowW, g_windowH });
+    static VisualConfigFill bgFill = VisualConfigFill("general/otherscreen_bg");
+    bgFill.fill({ 0,0, g_windowW, g_windowH });
 }
 
 void ScreenPreprocessImage::drawForeground()

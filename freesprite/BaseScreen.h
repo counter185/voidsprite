@@ -53,10 +53,11 @@ public:
     virtual std::string getRPCString() { return getName(); }
 
     void drawBottomBar() {
+        static VisualConfigFill barColor = VisualConfigFill("general/bottombar");
+
         int height = UISCALED(30);
         SDL_Rect r = { 0, g_windowH - height, g_windowW, height };
-        SDL_SetRenderDrawColor(g_rd, 0, 0, 0, 0xb0);
-        SDL_RenderFillRect(g_rd, &r);
+        barColor.fill(r);
     }
 
     void renderWithBlurPanelsIfEnabled(std::function<void()> renderCode);

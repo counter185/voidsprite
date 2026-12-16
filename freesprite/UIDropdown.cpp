@@ -107,14 +107,17 @@ void UIDropdown::eventButtonPressed(int evt_id)
 
 void UIDropdown::renderDropdownIcon(XY pos)
 {
+    static VisualConfigColor colorInd = VisualConfigColor("ui/dropdown/indicator");
+    static VisualConfigColor colorBorder = VisualConfigColor("ui/dropdown/border");
+
     int iconW = UISCALED(20);
     int iconPad = 5;
     XY origin = { pos.x + wxWidth - iconW/2 - iconPad, pos.y + wxHeight / 2 };
 
-    SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x30);
+    SDL_SetRenderDrawColor(g_rd, colorBorder.r, colorBorder.g, colorBorder.b, colorBorder.a);
     drawLine(xyAdd(origin, { -iconW / 2 - iconPad, -wxHeight / 3 }), xyAdd(origin, { -iconW / 2 - iconPad, wxHeight / 3 }));
 
-    SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0xff);
+    SDL_SetRenderDrawColor(g_rd, colorInd.r, colorInd.g, colorInd.b, colorInd.a);
 
     XY cbPoint = xyAdd(origin, { 0, wxHeight / 6 });
     XY ctPoint = xyAdd(origin, { 0, -wxHeight / 6 });

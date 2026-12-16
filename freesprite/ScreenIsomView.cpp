@@ -234,6 +234,8 @@ void ScreenIsomView::rotateFromMouseInput(double xrel, double yrel) {
 
 void ScreenIsomView::renderFloorGrid()
 {
+    static VisualConfigColor bgLines = VisualConfigColor("general/otherscreen_bg_lines");
+
     double lineLength = 60;
     for (int i = -8; i <= 8; i++) {
         double gridSpaced = i * 4;
@@ -243,7 +245,7 @@ void ScreenIsomView::renderFloorGrid()
         XY projA = xyAdd(screen00, xydToXy(worldSpaceToScreenSpace({ -lineLength, 0, (double)gridSpaced }, rotAlpha * M_PI / 180, rotBeta * M_PI / 180) * size));
         XY projA2 = xyAdd(screen00, xydToXy(worldSpaceToScreenSpace({ lineLength, 0, (double)gridSpaced }, rotAlpha * M_PI / 180, rotBeta * M_PI / 180) * size));
 
-        SDL_SetRenderDrawColor(g_rd, 255, 255, 255, 30 / ixmax(1, abs(i)));
+        SDL_SetRenderDrawColor(g_rd, bgLines.r, bgLines.g, bgLines.b, 30 / ixmax(1, abs(i)));
         drawLine(proj, proj2);
         drawLine(projA, projA2);
     }

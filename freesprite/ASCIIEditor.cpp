@@ -34,7 +34,8 @@ ASCIIEditor::~ASCIIEditor()
 
 void ASCIIEditor::render()
 {
-    renderGradient({ 0,0,g_windowW,g_windowH }, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF202020);
+    static VisualConfigFill bgFill = VisualConfigFill("general/otherscreen_bg");
+    bgFill.fill({ 0,0, g_windowW, g_windowH });
 
     if (lastRenderer != g_rd) {
         reloadFont();

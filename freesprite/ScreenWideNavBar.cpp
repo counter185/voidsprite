@@ -212,10 +212,10 @@ void ScreenWideNavBar::updateCurrentSubmenu() {
                 newBtn->position = XY{ 0, order.empty() ? submenuOrigin.y : (int)(yPosition) };
                 submenuOrigin.y += newBtn->wxHeight;
                 newBtn->wxWidth = buttonW;
-                newBtn->fill = Fill::Gradient(0xEA121212, 0xEA121212, 0xEA000000, 0xEA000000);
+                newBtn->fill = visualConfigFill("navbar/action_bg");
                 newBtn->onClickCallback = [this, scancode](UIButton*) {
                     this->doSubmenuAction((SDL_Scancode)scancode);
-                    };
+                };
                 submenuActionsNow.push_back(newBtn);
                 submenuPanel->subWidgets.addDrawable(newBtn);
             }

@@ -573,9 +573,10 @@ void TilemapPreviewScreen::resizeTilemap(int w, int h)
 
 void TilemapPreviewScreen::drawBackground()
 {
-    uint32_t colorBG1 = 0xFF000000;//| (sdlcolorToUint32(backgroundColor) == 0xFF000000 ? 0x000000 : 0xDFDFDF);
-    uint32_t colorBG2 = 0xFF000000 | 0x202020;//| (sdlcolorToUint32(backgroundColor) == 0xFF000000 ? 0x202020 : 0x808080);
-    renderGradient({ 0,0, g_windowW, g_windowH }, colorBG1, colorBG1, colorBG1, colorBG2);
+    static VisualConfigFill bgFill = VisualConfigFill("general/otherscreen_bg");
+    static VisualConfigColor bgLines = VisualConfigColor("general/otherscreen_bg_lines");
+
+    bgFill.fill({ 0,0, g_windowW, g_windowH });
 
     int d1 = UISCALED_UP(50);
     int d2 = UISCALED_UP(30);
@@ -585,14 +586,14 @@ void TilemapPreviewScreen::drawBackground()
         uint64_t progress = now % 120000;
         for (int y = -(1.0 - progress / 120000.0) * g_windowH; y < g_windowH; y += d1) {
             if (y >= 0) {
-                SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x13);
+                SDL_SetRenderDrawColor(g_rd, bgLines.r, bgLines.g, bgLines.b, 0x13);
                 drawLine({ 0, y }, { g_windowW, y - d1 });
             }
         }
 
         for (int x = -(1.0 - (now % 100000) / 100000.0) * g_windowW; x < g_windowW; x += d2) {
             if (x >= 0) {
-                SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x13);
+                SDL_SetRenderDrawColor(g_rd, bgLines.r, bgLines.g, bgLines.b, 0x13);
                 drawLine({ x, 0 }, { x - d2, g_windowH });
             }
         }

@@ -194,7 +194,8 @@ void MinecraftBlockPreviewScreen::renderToWorkspace(XY wh)
 
 void MinecraftBlockPreviewScreen::drawBackground()
 {
-    renderGradient({ 0,0,g_windowW,g_windowH }, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF202020);
+    static VisualConfigFill bgFill = VisualConfigFill("general/otherscreen_bg");
+    bgFill.fill({ 0,0, g_windowW, g_windowH });
 
     uint64_t bgtimer = g_config.animatedBackground >= 3 ? 0 : SDL_GetTicks64();
     if (g_config.animatedBackground != 0) {
