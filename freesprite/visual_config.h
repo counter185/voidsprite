@@ -36,6 +36,8 @@ public:
         onVisualConfigChanged();
     }
 
+    operator Fill& () { return f; }
+
     void onVisualConfigChanged() override {
         f = visualConfigFill(key);
     }

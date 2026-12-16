@@ -558,7 +558,7 @@ void VSPWindow::renderDebugInfo()
 
 void VSPWindow::renderStatusBar()
 {
-    static SDL_Color textColor = visualConfigColor("ui/label/color");
+    static VisualConfigColor textColor = VisualConfigColor("ui/label/color");
 
     int buttonDistance = UISCALED(26);
 
@@ -717,7 +717,7 @@ void VSPWindow::renderVFX()
 
 void VSPWindow::renderCustomWindowFrame()
 {
-    static SDL_Color frameColor = visualConfigColor("window/frameless/frame");
+    static VisualConfigColor frameColor = VisualConfigColor("window/frameless/frame");
     SDL_SetRenderDrawColor(rd, frameColor.r, frameColor.g, frameColor.b, frameColor.a);
     SDL_Rect wdr = {
         0,0,
@@ -744,11 +744,11 @@ void VSPWindow::renderCustomWindowFrame()
     SDL_Rect buttonNow = { unscaledWindowSize.x - actionButtonW,0,actionButtonW,actionButtonH };
     buttonNow.h *= timer;
 
-    static Fill windowButtonFill = visualConfigFill("window/frameless/window_button");
-    static Fill windowButtonHighlight = visualConfigFill("window/frameless/window_button_highlight");
-    static Fill windowCloseButtonHighlight = visualConfigFill("window/frameless/window_close_button_highlight");
-    static SDL_Color windowButtonBorder = visualConfigColor("window/frameless/window_button_border");
-    static SDL_Color windowButtonIcon = visualConfigColor("window/frameless/window_button_icon");
+    static VisualConfigFill windowButtonFill = VisualConfigFill("window/frameless/window_button");
+    static VisualConfigFill windowButtonHighlight = VisualConfigFill("window/frameless/window_button_highlight");
+    static VisualConfigFill windowCloseButtonHighlight = VisualConfigFill("window/frameless/window_close_button_highlight");
+    static VisualConfigColor windowButtonBorder = VisualConfigColor("window/frameless/window_button_border");
+    static VisualConfigColor windowButtonIcon = VisualConfigColor("window/frameless/window_button_icon");
 
     for (int x = 0; x < 3; x++) {
 

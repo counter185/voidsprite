@@ -154,18 +154,18 @@ void EditorLayerPicker::updateLayers()
 {
     layerListPanel->subWidgets.freeAllDrawables();
 
-    static Fill layerActiveFill = visualConfigFill("maineditor/layerpicker/active_layer_fill");
-    static Fill hideActiveFill = visualConfigFill("maineditor/layerpicker/hide_active_fill");
-    static Fill defaultButtonFill = visualConfigFill("ui/button/bg");
+    static VisualConfigFill layerActiveFill = VisualConfigFill("maineditor/layerpicker/active_layer_fill");
+    static VisualConfigFill hideActiveFill = VisualConfigFill("maineditor/layerpicker/hide_active_fill");
+    static VisualConfigFill defaultButtonFill = VisualConfigFill("ui/button/bg");
 
     int yposition = 0;
     for (int lid = caller->getLayerStack().size(); lid --> 0;) { 
         Layer* l = caller->getLayerStack()[lid];
         UILayerButton* layerButton = new UILayerButton(l->name, l);
-        layerButton->hideButton->fill = (l->hidden ? hideActiveFill : defaultButtonFill);
+        layerButton->hideButton->fill = (l->hidden ? hideActiveFill.f : defaultButtonFill.f);
         layerButton->hideButton->icon = l->hidden ? g_iconLayerHideOn : g_iconLayerHide;
         layerButton->position = { 0, yposition };
-        layerButton->mainButton->fill = (caller->selLayer == lid ? layerActiveFill : defaultButtonFill);
+        layerButton->mainButton->fill = (caller->selLayer == lid ? layerActiveFill.f : defaultButtonFill.f);
         yposition += layerButton->getDimensions().y;
         layerButton->setCallbackListener(lid, this);
         layerListPanel->subWidgets.addDrawable(layerButton);

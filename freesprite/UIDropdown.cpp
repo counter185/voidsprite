@@ -21,7 +21,7 @@ void UIDropdown::render(XY pos)
     lastPosOnScreen = pos;
 
     SDL_Rect drawrect = { pos.x, pos.y, wxWidth, wxHeight };
-    static Fill highlightFill = visualConfigFill("ui/dropdown/bg_highlight");
+    static VisualConfigFill highlightFill = VisualConfigFill("ui/dropdown/bg_highlight");
 
     colorBG.fill(drawrect);
 
@@ -46,7 +46,7 @@ void UIDropdown::render(XY pos)
     int textX = pos.x + 2;
     if (icon != NULL) {
         SDL_Texture* icn = icon->get();
-        static SDL_Color iconColorMod = visualConfigColor("general/icon_color_mod");
+        static VisualConfigColor iconColorMod = VisualConfigColor("general/icon_color_mod");
         SDL_SetTextureColorMod(icn, iconColorMod.r, iconColorMod.g, iconColorMod.b);
 
         float iconW = 0, iconH = 0;

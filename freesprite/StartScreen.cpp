@@ -195,6 +195,10 @@ void StartScreen::render()
 {
     renderBackground();
 
+    static VisualConfigColor textColor = VisualConfigColor("ui/label/color");
+    SDL_Color versionTextC = textColor;
+    versionTextC.a = 0x50;
+
     SDL_Rect logoRect = SDL_Rect{ 4, g_windowH - 4 - 40 * 4 * NSCALE, 128 * 4 * NSCALE, 40 * 4 * NSCALE };
     static VisualConfigColor iconColorModC = VisualConfigColor("general/icon_color_mod");
     SDL_Color iconColorMod = iconColorModC;
@@ -208,7 +212,7 @@ void StartScreen::render()
         std::string(GIT_RELEASE) != "" ? GIT_RELEASE
         : frmt("beta@{}\n{}", __DATE__, branchInfo);
 
-    g_fnt->RenderString(versionInfo, 6, g_windowH - 20 - 20, SDL_Color{255,255,255,0x50}, 14);
+    g_fnt->RenderString(versionInfo, 6, g_windowH - 20 - 20, versionTextC, 14);
 
     if (g_config.checkUpdates && updateCheckComplete && !updateCheckFailed && latestHash != GIT_HASH) {
         renderUpdateCheck(logoRect);
@@ -216,9 +220,9 @@ void StartScreen::render()
 
     renderFeaturedImages();
 
-    static Fill panelFill = visualConfigFill("ui/panel/bg_focused_blurbehind");
+    static VisualConfigFill panelFill = VisualConfigFill("ui/panel/bg_focused_blurbehind");
 
-    SDL_Rect bgr = SDL_Rect{ 0, 35, ixmax(560,newImagePanel->getDimensions().x + newImagePanel->position.x + 5), 300 };
+    SDL_Rect bgr = SDL_Rect{ 0, UISCALED(35), ixmax(UISCALED(560),newImagePanel->getDimensions().x + newImagePanel->position.x + 5), UISCALED(300) };
     panelFill.fill(bgr);
 
     /*bgr.x += bgr.w + 10;

@@ -17,10 +17,10 @@ public:
         position.x = 0;
 
         SDL_Rect bgRect = { 0,at.y, g_windowW, wxHeight };
-        static Fill bg = visualConfigFill("actionbar/bg");
+        static VisualConfigFill bg = VisualConfigFill("actionbar/bg");
         bg.fill(bgRect);
 
-        static SDL_Color separator = visualConfigColor("actionbar/separator");
+        static VisualConfigColor separator = VisualConfigColor("actionbar/separator");
 
         XY origin = xyAdd(at, { 5,3 });
         XY end = xyAdd(origin, { 100, 0 });

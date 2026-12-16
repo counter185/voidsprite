@@ -1007,7 +1007,7 @@ void MainEditor::DrawForeground()
 {
     drawBottomBar();
 
-    static SDL_Color bbTextColor = visualConfigColor("ui/label/color");
+    static VisualConfigColor bbTextColor = VisualConfigColor("ui/label/color");
     SDL_Color bbTextColorA0 = { bbTextColor.r,bbTextColor.g,bbTextColor.b, 0xA0 };
     SDL_Color bbTextColorD0 = { bbTextColor.r,bbTextColor.g,bbTextColor.b, 0xD0 };
     SDL_Color bbTextColor90 = { bbTextColor.r,bbTextColor.g,bbTextColor.b, 0x90 };
@@ -1081,10 +1081,10 @@ void MainEditor::renderComments()
     if (ssne.commentViewMode == COMMENTMODE_HIDE_ALL) {
         return;
     }
-    static Fill commentFill = visualConfigFill("maineditor/comments/fill");
+    static VisualConfigFill commentFill = VisualConfigFill("maineditor/comments/fill");
     TooltipsLayer localTtp;
     localTtp.border = false;
-    localTtp.tooltipFill = commentFill;
+    localTtp.tooltipFill = commentFill.f;
 
     XY origin = canvas.currentDrawPoint;
     for (CommentData& c : getCommentStack()) {
@@ -3135,9 +3135,9 @@ void MainEditor::setAltBG(bool useAltBG)
 
 SDL_Color MainEditor::getAccentColor() 
 {
-    static SDL_Color accentMain = visualConfigColor("maineditor/accent");
-    static SDL_Color accentAlt = visualConfigColor("maineditor/accent_alt");
-    return usingAltBG() ? accentAlt : accentMain;
+    static VisualConfigColor accentMain = VisualConfigColor("maineditor/accent");
+    static VisualConfigColor accentAlt = VisualConfigColor("maineditor/accent_alt");
+    return usingAltBG() ? (SDL_Color)accentAlt : (SDL_Color)accentMain;
 }
 
 bool MainEditor::tryAddReference(PlatformNativePathString path)

@@ -7,6 +7,21 @@
 #include "Notification.h"
 #include "json/json.hpp"
 
+std::unordered_map<std::string, const char*> defaultThemes = {
+    {"nightfall", 
+    "{\"simple\":{\"bg2\":\"FF060717\",\"bg\":\"FF070737\",\"fg\":\"FFE2ACFF\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"cntrpl\",\"description\":\"\",\"name\":\"Nightfall\",\"ver\":\"1\"}}" },
+    {"light",
+    "{\"simple\":{\"bg2\":\"FFA0A0A0\",\"bg\":\"FFE0E0E0\",\"fg\":\"FF202020\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"cntrpl\",\"description\":\"Light mode theme\",\"name\":\"Light [BETA]\",\"ver\":\"1\"}}"},
+    {"malachite",
+    "{\"simple\":{\"bg2\":\"FF0F1010\",\"bg\":\"FF18191C\",\"fg\":\"FF00FFB0\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"VerbenaIDK\",\"description\":\"Copper compounds are pretty c:\",\"name\":\"Malachite\",\"ver\":\"1.1\"}}"},
+    {"radon",
+    "{\"simple\":{\"bg2\":\"FF000000\",\"bg\":\"FF080808\",\"fg\":\"FFFF1531\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"VerbenaIDK\",\"description\":\"High voltage! ionized gas! in red(-ish)\",\"name\":\"Radon\",\"ver\":\"1.1\"}}"},
+    {"helium",
+    "{\"simple\":{\"bg2\":\"FF0C0C0B\",\"bg\":\"FF191816\",\"fg\":\"FFF47E08\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"VerbenaIDK\",\"description\":\"High voltage! ionized gas! in orange\",\"name\":\"Helium\",\"ver\":\"1.1\"}}"},
+    {"neutralsprite",
+    "{\"simple\":{\"bg2\":\"FF2C2C2C\",\"bg\":\"FF656565\",\"fg\":\"FFFFFFFF\",\"gen_gradients\":false},\"maineditor\":{\"accent\":\"90D2FF\",\"canvas_border\":\"FFFFFFFF\",\"bg\":\"fill:solid:FF2C2C2C\",\"bg_anim_allowed\":\"0\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"general\":{\"font\":\"\",\"icon_color_mod\":\"FFFFFFFF\"},\"ui\":{\"label\":{\"color\":\"FFFFFFFF\"},\"textfield\":{\"bg\":\"fill:solid:FF2C2C2C\",\"border\":\"FFFFFFFF\",\"text\":\"FFFFFFFF\"}},\"launchpad\":{\"hours_color\":\"FFFFFFFF\",\"minutes_color\":\"FFA9A9A9\",\"seconds_color\":\"FF8D8D8D\",\"last_open_files\":{\"bg\":\"fill:solid:FF2C2C2C\",\"not_found\":\"FFFF5A5A\"}},\"meta\":{\"author\":\"VerbenaIDK\",\"description\":\"Desaturated and gray, should alter your color perception less.\",\"name\":\"NeutralSprite\",\"ver\":\"1.0\"}}"}
+};
+
 std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"meta/ver", "1"},
     {"meta/name", "void" UTF8_DIAMOND "sprite default"},
@@ -186,6 +201,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["ui/slider/border_unfocused"] = frmt("{:08X}", modAlpha(foreground, 0x30));
     r["general/otherscreen_bg_lines"] = frmt("{:08X}", foreground);
     r["ui/button/focushighlight"] = frmt("{:08X}", modAlpha(foreground, 0x40));
+    r["actionbar/separator"] = frmt("{:08X}", modAlpha(foreground, 0x40));
 
     //mix of multiple
     if (generateGradients) {
@@ -362,7 +378,28 @@ void evalVisualConfigJsonTree(nlohmann::json& object, std::unordered_map<std::st
     }
 }
 
+std::unordered_map<std::string, std::string> loadVisualConfigFromString(std::string str) {
+    try {
+        nlohmann::json j = nlohmann::json::parse(str);
+        std::unordered_map<std::string, std::string> conf;
+        if (j.contains("simple")) {
+            conf = setupVisualConfigFromSimpleValues(j["simple"]);
+        }
+        evalVisualConfigJsonTree(j, conf);
+        return conf;
+    }
+    catch (std::exception& e) {
+        logerr(frmt("Error reading visual configuration:\n  {}", e.what()));
+        return {};
+    }
+}
+
 std::unordered_map<std::string, std::string> loadVisualConfig(PlatformNativePathString path) {
+    if (path.starts_with(convertStringOnWin32("default:"))) {
+        std::string vcName = convertStringToUTF8OnWin32(path).substr(8);
+        return defaultThemes.contains(vcName) ? loadVisualConfigFromString(defaultThemes[vcName]) : std::unordered_map<std::string, std::string>{};
+    }
+
     std::ifstream infile = platformOpenIFStream(path);
     if (infile.is_open()) {
         nlohmann::json j;
@@ -400,6 +437,15 @@ std::vector<VisualConfigMeta> g_getAvailableVisualConfigs()
 {
     PlatformNativePathString vcpath = platformEnsureDirAndGetConfigFilePath() + convertStringOnWin32("/visualconfigs");
     std::vector<VisualConfigMeta> ret;
+    for (auto& [key, vc] : defaultThemes) {
+        auto newvc = loadVisualConfigFromString(vc);
+        VisualConfigMeta meta{};
+        meta.path = convertStringOnWin32("default:" + key);
+        meta.name = newvc["meta/name"];
+        meta.description = newvc["meta/description"];
+        ret.push_back(meta);
+    }
+
     for (auto& vc : platformListFilesInDir(vcpath)) {
         if (stringEndsWithIgnoreCase(convertStringToUTF8OnWin32(vc), ".json") 
             && !stringEndsWithIgnoreCase(convertStringToUTF8OnWin32(vc), "sample_config.json")) {
@@ -437,6 +483,13 @@ bool g_loadVisualConfig(PlatformNativePathString path) {
         customVisualConfigLoaded = false;
         customVisualConfigRoot = convertStringOnWin32("");
         return true;
+    }
+    else if (path.starts_with(convertStringOnWin32("default:"))) {
+        clearVisualConfigTextureCache();
+        customVisualConfig = loadVisualConfig(path);
+        customVisualConfigLoaded = customVisualConfig.size() > 0;
+        customVisualConfigRoot = convertStringOnWin32("");
+        return customVisualConfigLoaded;
     }
     else if (std::filesystem::exists(path)) {
         if (stringEndsWithIgnoreCase(convertStringToUTF8OnWin32(path), ".json")) {
