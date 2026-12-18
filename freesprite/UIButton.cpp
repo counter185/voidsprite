@@ -183,8 +183,7 @@ void UIButton::renderText(XY pos)
     int textX = pos.x + 5;
     if (icon != NULL) {
         SDL_Texture* icn = icon->get(g_rd);
-        static VisualConfigColor iconColorModC = VisualConfigColor("general/icon_color_mod");
-        SDL_Color iconColorMod = iconColorModC;
+        static VisualConfigColor iconColorMod = VisualConfigColor("general/icon_color_mod");
         SDL_SetTextureColorMod(icn, iconColorMod.r, iconColorMod.g, iconColorMod.b);
         SDL_SetTextureAlphaMod(icn, 0xff);
         float iconW = 0, iconH = 0;

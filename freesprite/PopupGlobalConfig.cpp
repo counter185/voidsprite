@@ -244,6 +244,24 @@ PopupGlobalConfig::PopupGlobalConfig()
     dd2 = new UIDropdown(visualConfNames);
     dd2->wxWidth = 240;
     dd2->setTextToSelectedItem = true;
+    dd2->customButtonGenFunction = [this, availableVisualConfs, dd2](std::string s, int i) {
+        UIButton* b = new UIButton(s);
+        b->wxWidth =  dd2->wxWidth;
+        b->wxHeight = dd2->wxHeight;
+        b->fontSize = dd2->fontSize;
+        i--;
+        if (i >= 0 && availableVisualConfs.size() > i) {
+            b->fill = availableVisualConfs[i].previewBG;
+            b->colorTextFocused = b->colorTextUnfocused = availableVisualConfs[i].previewColor;
+            b->colorBorder = availableVisualConfs[i].previewColor;
+            b->colorBorder.a = 0x30;
+        }
+        else if (i == -1) {
+            b->fill = Fill::deserialize(getDefaultVisualConf()["ui/button/bg"]);
+            b->colorTextFocused = b->colorTextUnfocused = {255,255,255,255};
+        }
+        return b;
+    };
     dd2->onDropdownItemSelectedCallback = [this, availableVisualConfs](UIDropdown* dd, int index, std::string name) {
         if (index == 0) {   //default
             g_config.customVisualConfigPath = "";

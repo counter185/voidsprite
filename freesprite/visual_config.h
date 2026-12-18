@@ -10,6 +10,8 @@ struct VisualConfigMeta {
     PlatformNativePathString path;
     std::string name;
     std::string description;
+    Fill previewBG = Fill::Solid(0xD0000000);
+    SDL_Color previewColor = {255,255,255, 0xA0};
 };
 
 class VisualConfigObserver {

@@ -448,6 +448,16 @@ std::vector<VisualConfigMeta> g_getAvailableVisualConfigs()
         meta.path = convertStringOnWin32("default:" + key);
         meta.name = newvc["meta/name"];
         meta.description = newvc["meta/description"];
+        try {
+            if (newvc.contains("ui/button/bg")) {
+                meta.previewBG = Fill::deserialize(newvc["ui/button/bg"]);
+            }
+
+            if (newvc.contains("ui/button/text_focused")) {
+                meta.previewColor = uint32ToSDLColor(std::stoul(newvc["ui/button/text_focused"], NULL, 16));
+            }
+        }
+        catch (std::exception&) {}
         ret.push_back(meta);
     }
 
@@ -460,6 +470,16 @@ std::vector<VisualConfigMeta> g_getAvailableVisualConfigs()
             meta.path = vc;
             meta.name = newvc["meta/name"];
             meta.description = newvc["meta/description"];
+            try {
+                if (newvc.contains("ui/button/bg")) {
+                    meta.previewBG = Fill::deserialize(newvc["ui/button/bg"]);
+                }
+
+                if (newvc.contains("ui/button/text_focused")) {
+                    meta.previewColor = uint32ToSDLColor(std::stoul(newvc["ui/button/text_focused"], NULL, 16));
+                }
+            }
+            catch (std::exception&) {}
             ret.push_back(meta);
         }
         else if (std::filesystem::is_directory(vc)) {
@@ -470,6 +490,16 @@ std::vector<VisualConfigMeta> g_getAvailableVisualConfigs()
                     meta.path = vc;
                     meta.name = newvc["meta/name"];
                     meta.description = newvc["meta/description"];
+                    try {
+                        if (newvc.contains("ui/button/bg")) {
+                            meta.previewBG = Fill::deserialize(newvc["ui/button/bg"]);
+                        }
+
+                        if (newvc.contains("ui/button/text_focused")) {
+                            meta.previewColor = uint32ToSDLColor(std::stoul(newvc["ui/button/text_focused"], NULL, 16));
+                        }
+                    }
+                    catch (std::exception&) {}
                     ret.push_back(meta);
                 }
                 catch (std::exception& e) {
