@@ -19,7 +19,9 @@ std::unordered_map<std::string, const char*> defaultThemes = {
     {"helium",
     "{\"simple\":{\"bg2\":\"FF0C0C0B\",\"bg\":\"FF191816\",\"fg\":\"FFF47E08\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"VerbenaIDK\",\"description\":\"High voltage! ionized gas! in orange\",\"name\":\"Helium\",\"ver\":\"1.1\"}}"},
     {"neutralsprite",
-    "{\"simple\":{\"bg2\":\"FF2C2C2C\",\"bg\":\"FF656565\",\"fg\":\"FFFFFFFF\",\"gen_gradients\":false},\"maineditor\":{\"accent\":\"90D2FF\",\"canvas_border\":\"FFFFFFFF\",\"bg\":\"fill:solid:FF2C2C2C\",\"bg_anim_allowed\":\"0\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"general\":{\"font\":\"\",\"icon_color_mod\":\"FFFFFFFF\"},\"ui\":{\"label\":{\"color\":\"FFFFFFFF\"},\"textfield\":{\"bg\":\"fill:solid:FF2C2C2C\",\"border\":\"FFFFFFFF\",\"text\":\"FFFFFFFF\"}},\"launchpad\":{\"hours_color\":\"FFFFFFFF\",\"minutes_color\":\"FFA9A9A9\",\"seconds_color\":\"FF8D8D8D\",\"last_open_files\":{\"bg\":\"fill:solid:FF2C2C2C\",\"not_found\":\"FFFF5A5A\"}},\"meta\":{\"author\":\"VerbenaIDK\",\"description\":\"Desaturated and gray, should alter your color perception less.\",\"name\":\"NeutralSprite\",\"ver\":\"1.0\"}}"}
+    "{\"simple\":{\"bg2\":\"FF2C2C2C\",\"bg\":\"FF656565\",\"fg\":\"FFFFFFFF\",\"gen_gradients\":false},\"maineditor\":{\"accent\":\"90D2FF\",\"canvas_border\":\"FFFFFFFF\",\"bg\":\"fill:solid:FF2C2C2C\",\"bg_anim_allowed\":\"0\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"general\":{\"font\":\"\",\"icon_color_mod\":\"FFFFFFFF\"},\"ui\":{\"label\":{\"color\":\"FFFFFFFF\"},\"textfield\":{\"bg\":\"fill:solid:FF2C2C2C\",\"border\":\"FFFFFFFF\",\"text\":\"FFFFFFFF\"}},\"launchpad\":{\"hours_color\":\"FFFFFFFF\",\"minutes_color\":\"FFA9A9A9\",\"seconds_color\":\"FF8D8D8D\",\"last_open_files\":{\"bg\":\"fill:solid:FF2C2C2C\",\"not_found\":\"FFFF5A5A\"}},\"meta\":{\"author\":\"VerbenaIDK\",\"description\":\"Desaturated and gray, should alter your color perception less.\",\"name\":\"NeutralSprite\",\"ver\":\"1.0\"}}"},
+    {"overcast",
+    "{\"simple\":{\"bg2\":\"000000\",\"bg\":\"242424\",\"fg\":\"7C7C7C\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"ZLD1\",\"description\":\"dark gray theme\",\"name\":\"Overcast\",\"ver\":\"1\"}}"},
 };
 
 std::unordered_map<std::string, std::string> defaultVisualConfig = {
@@ -99,6 +101,7 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"ui/button/text_focused", "D0FFFFFF"},
     {"ui/button/text_unfocused", "FFFFFFFF"},
     {"ui/textfield/bg", Fill::Solid(0xFF000000).serialize()},
+    {"ui/textfield/bg_invalid", Fill::Gradient(0xFF600000, 0xFF300000, 0xFF600000, 0xFF300000).serialize()},
     {"ui/textfield/border", "30FFFFFF"},
     {"ui/textfield/text", "FFFFFFFF"},
     {"ui/dropdown/bg", Fill::Solid(0xD0000000).serialize()},
@@ -160,6 +163,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["maineditor/brushpicker/option_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xD0)).serialize();
     r["maineditor/brushpicker/pattern_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xD0)).serialize();
     r["general/bottombar"] = Fill::Solid(modAlpha(backgroundDeep, 0xB0)).serialize();
+    r["ui/slider/ind_shadow"] = frmt("{:08X}", backgroundDeep);
 
     //background
     r["ui/panel/bg_unfocused_blurbehind"] = Fill::Solid(modAlpha(background, 0x90)).serialize();
@@ -202,6 +206,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["general/otherscreen_bg_lines"] = frmt("{:08X}", foreground);
     r["ui/button/focushighlight"] = frmt("{:08X}", modAlpha(foreground, 0x40));
     r["actionbar/separator"] = frmt("{:08X}", modAlpha(foreground, 0x40));
+    r["ui/slider/ind_body"] = frmt("{:08X}", foreground);
 
     //mix of multiple
     if (generateGradients) {

@@ -132,8 +132,8 @@ class UINumberInputField : public UITextField
 {
 protected:
     int* target = NULL;
-    Fill defaultInputFill = Fill::Solid(0xFF000000);
-    Fill invalidInputFill = Fill::Gradient(0xFF600000, 0xFF300000, 0xFF600000, 0xFF300000);
+    Fill defaultInputFill = visualConfigFill("ui/textfield/bg");
+    Fill invalidInputFill = visualConfigFill("ui/textfield/bg_invalid");
 public:
     std::function<bool(int)> validateFunction = NULL;
 

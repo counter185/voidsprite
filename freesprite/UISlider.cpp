@@ -9,8 +9,8 @@ UISlider::UISlider()
 
 void UISlider::drawPosIndicator(XY origin) {
 
-    static SDL_Color colorShadow = visualConfigColor("ui/slider/ind_shadow");
-    static SDL_Color colorPrimary = visualConfigColor("ui/slider/ind_body");
+    static VisualConfigColor colorShadow = VisualConfigColor("ui/slider/ind_shadow");
+    static VisualConfigColor colorPrimary = VisualConfigColor("ui/slider/ind_body");
 
     int xdist = 3;
     SDL_SetRenderDrawColor(g_rd, colorShadow.r, colorShadow.g, colorShadow.b, colorShadow.a);
