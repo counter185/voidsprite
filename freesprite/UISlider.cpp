@@ -75,20 +75,21 @@ void UISlider::handleInput(SDL_Event evt, XY gPosOffset)
         case SDL_MOUSEBUTTONDOWN:
         case SDL_MOUSEBUTTONUP:
             if (evt.button.button == 1) {
-                if (evt.button.down) {
+                if (!mouseHeld && evt.button.down) {
                     XY mousePos = xySubtract(XY{ (int)evt.button.x, (int)evt.button.y }, gPosOffset);
                     if (mousePos.y >= 0 && mousePos.y <= wxHeight) {
                         sliderPos = verticalSlider ? fclamp(0.0f, 1.0 - (mousePos.y / (float)wxHeight), 1.0f)
                                                    : fclamp(0.0f, mousePos.x / (float)wxWidth, 1.0f);
                         this->onSliderPosChanged();
                     }
+                    mouseHeld = true;
                 }
                 else {
                     if (mouseHeld) {
                         this->onSliderPosFinishedChanging();
                     }
+                    mouseHeld = false;
                 }
-                mouseHeld = evt.button.down;
             }
             break;
         case SDL_MOUSEMOTION:

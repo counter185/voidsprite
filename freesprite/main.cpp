@@ -497,7 +497,7 @@ void main_handleIPCMessage(std::string msg) {
 
 void g_mainLoop() {
 
-    SDL_Event evt;
+    SDL_Event evt{};
 
     g_fullFramerateThisFrame = false;
     bool firedQuitEventThisFrame = false;
@@ -605,6 +605,18 @@ void g_mainLoop() {
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
             g_lastConfirmInputWasTouch = false;
             motionThisFrame = true;
+            break;
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+#if VSP_PLATFORM == VSP_PLATFORM_WIN32
+            //we can thank SDL for discarding my bug report https://github.com/libsdl-org/SDL/issues/16754
+            if (evt.button.which == 0 
+                && evt.button.button == SDL_BUTTON_LEFT 
+                && lastPenEvent.started 
+                && lastPenEvent.elapsedTime() < 100) {
+                //logwarn("dropping false mouseup");
+                continue;
+            }
+#endif
             break;
         case SDL_EVENT_MOUSE_WHEEL:
             motionThisFrame = true;

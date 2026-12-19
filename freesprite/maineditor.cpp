@@ -1135,13 +1135,13 @@ void MainEditor::renderUndoStack()
     int xOffset = undoTimer.started ? ((lastUndoWasRedo ? -1 : 1) * UISCALED_UP(5) * XM1PW3P1(undoTimer.percentElapsedTime(200))) : 0;
     center.x += xOffset;
 
-    int tickDistance = UISCALED(10 + 10.0*hoverTimerFast);
+    double tickDistance = UISCALED(10.0 + 10.0*hoverTimerFast);
 
     for (auto& [stack, d] : std::vector<std::pair<std::vector<UndoStackElementV2*>&, int>> 
         { {undoStack, -1}, {redoStack, 1} }) 
     {
         for (int x = 0; x < stack.size(); x++) {
-            int xPos = center.x + (x+1) * tickDistance * d;
+            int xPos = (int)(center.x + (x+1) * tickDistance * d);
             XY screenPos = {xPos, center.y};
             double distPercent = 0;
             if (undoTimelineHoverTimer.started) {
@@ -1604,27 +1604,37 @@ void MainEditor::repositionWidgets()
     int leftX = g_currentWindow->getSafeAreaLeft();
     int rightX = g_currentWindow->getSafeAreaRight();
 
+    XY compactEditorOrigin = { g_currentWindow->getSafeAreaLeft() + UISCALED(100), UISCALED(120) };
+
     int s10 = UISCALED(10);
 
     if (colorPicker != NULL) {
         ((PanelUserInteractable*)colorPicker->getPanel())->anchor = { 0,0 };
-        colorPicker->getPanel()->position = { s10 + leftX, UISCALED(67) };
+        colorPicker->getPanel()->position = 
+            compactEditor ? compactEditorOrigin
+            : XY{ s10 + leftX, UISCALED(67) };
     }
 
     if (brushPicker != NULL && colorPicker != NULL) {
         Panel* colorPickerPanel = colorPicker->getPanel();
         brushPicker->anchor = {0,0};
-        brushPicker->position = { s10 + leftX, colorPickerPanel->position.y + colorPickerPanel->wxHeight + 3 };
+        brushPicker->position = 
+            compactEditor ? compactEditorOrigin
+            : XY{ s10 + leftX, colorPickerPanel->position.y + colorPickerPanel->wxHeight + 3 };
     }
 
     if (layerPicker != NULL) {
         layerPicker->anchor = { 1,0 };
-        layerPicker->position = XY{ g_windowW - (rightX + layerPicker->wxWidth + s10), UISCALED(80) };
+        layerPicker->position = 
+            compactEditor ? compactEditorOrigin
+            : XY{ g_windowW - (rightX + layerPicker->wxWidth + s10), UISCALED(80) };
     }
 
     if (framePicker != NULL && colorPicker != NULL) {
         framePicker->anchor = { 0,0 };
-        framePicker->position = XY{ s10 + colorPicker->getPanel()->getDimensions().x + colorPicker->getPanel()->position.x + leftX, UISCALED(67)};
+        framePicker->position = 
+            compactEditor ? compactEditorOrigin
+            : XY{ s10 + colorPicker->getPanel()->getDimensions().x + colorPicker->getPanel()->position.x + leftX, UISCALED(67)};
     }
 
     if (touchModePanel != NULL) {
@@ -1695,7 +1705,7 @@ void MainEditor::SetupCompactEditor(std::vector<CompactEditorSection> createSect
             section.targetPanel->enabled = !section.targetPanel->enabled;
             //section.targetPanel->tryMoveOutOfOOB();
             this->wxsManager.forceFocusOn(section.targetPanel);
-            };
+        };
         wxsManager.addDrawable(btn);
 
         y += h;
@@ -2060,9 +2070,11 @@ void MainEditor::takeInput(SDL_Event evt) {
                     break;
                 case SDL_EVENT_PEN_DOWN:
                 case SDL_EVENT_PEN_UP:
-                    penDown = evt.ptouch.down;
                     //loginfo(frmt("pen {} at {}:{}", evt.ptouch.down ? "down" : "up", evt.ptouch.x, evt.ptouch.y));
-                    inputBrush(evt.ptouch.down, { (int)evt.ptouch.x, (int)evt.ptouch.y });
+                    if (!middleMouseHold) {
+                        penDown = evt.ptouch.down;
+                        inputBrush(evt.ptouch.down, { (int)evt.ptouch.x, (int)evt.ptouch.y });
+                    }
                     break;
                 case SDL_EVENT_PEN_AXIS:
                     if (evt.paxis.axis == 0) {  //should always be the pressure axis

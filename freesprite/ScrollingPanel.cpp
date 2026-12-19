@@ -58,17 +58,29 @@ void ScrollingPanel::handleInput(SDL_Event evt, XY gPosOffset) {
     }
 
     SDL_Event cevt = convertTouchToMouseEvent(evt);
-    if (scrollVertically && cevt.type == SDL_EVENT_MOUSE_BUTTON_DOWN && cevt.button.button == SDL_BUTTON_LEFT && mouseInVerticalScrollBar() && shouldVerticalScrollbarRender()) {
+    if (scrollVertically 
+        && cevt.type == SDL_EVENT_MOUSE_BUTTON_DOWN 
+        && !draggingVerticalScrollbar
+        && cevt.button.button == SDL_BUTTON_LEFT 
+        && mouseInVerticalScrollBar() 
+        && shouldVerticalScrollbarRender()) {
         draggingVerticalScrollbar = true;
     }
-    else if (scrollHorizontally && cevt.type == SDL_EVENT_MOUSE_BUTTON_DOWN && cevt.button.button == SDL_BUTTON_LEFT && mouseInHorizontalScrollBar() && shouldHorizontalScrollbarRender())  {
+    else if (scrollHorizontally 
+        && cevt.type == SDL_EVENT_MOUSE_BUTTON_DOWN 
+        && !draggingHorizontalScrollbar
+        && cevt.button.button == SDL_BUTTON_LEFT 
+        && mouseInHorizontalScrollBar() 
+        && shouldHorizontalScrollbarRender())  {
         draggingHorizontalScrollbar = true;
     }
     else if (draggingVerticalScrollbar) {
         if (cevt.type == SDL_EVENT_MOUSE_MOTION) {
             double yDelta = cevt.motion.yrel * getVerticalScrollBarPixelScale();
             scrollOffset.y -= yDelta;
-        } else if (cevt.type == SDL_EVENT_MOUSE_BUTTON_UP && cevt.button.button == SDL_BUTTON_LEFT) {
+        } else if (
+            (cevt.type == SDL_EVENT_MOUSE_BUTTON_UP || cevt.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+            && cevt.button.button == SDL_BUTTON_LEFT) {
             draggingVerticalScrollbar = false;
         }
     }
@@ -76,7 +88,9 @@ void ScrollingPanel::handleInput(SDL_Event evt, XY gPosOffset) {
         if (cevt.type == SDL_EVENT_MOUSE_MOTION) {
             double xDelta = cevt.motion.xrel * getHorizontalScrollBarPixelScale();
             scrollOffset.x -= xDelta;
-        } else if (cevt.type == SDL_EVENT_MOUSE_BUTTON_UP && cevt.button.button == SDL_BUTTON_LEFT) {
+        } else if (
+            (cevt.type == SDL_EVENT_MOUSE_BUTTON_UP || cevt.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+            && cevt.button.button == SDL_BUTTON_LEFT) {
             draggingHorizontalScrollbar = false;
         }
     } 
@@ -203,22 +217,21 @@ void ScrollingPanel::renderVerticalScrollbar(XY at) {
                 Fill::Solid(0xa0000000).fill(wholeVScrollbarAreaRect);
 
                 //border line
-                static SDL_Color handleBorder = visualConfigColor("ui/scrollpanel/handle_border");
+                static VisualConfigColor handleBorder = VisualConfigColor("ui/scrollpanel/handle_border");
                 SDL_SetRenderDrawColor(g_rd, handleBorder.r, handleBorder.g, handleBorder.b, handleBorder.a);
                 XY p1 = {wxWidth - UISCALED(scrollbarThickness) - 4, 0};
                 XY p2 = xyAdd(p1, {0, wxHeight});
                 drawLine(xyAdd(at,p1), xyAdd(at,p2), XM1PW3P1(verticalScrollbarHoverTimer.percentElapsedTime(800)));
             }
 
-            static u32 handleBorder = visualConfigHexU32("ui/scrollpanel/handle_border");
-            static SDL_Color handleBorderC = uint32ToSDLColor(handleBorder);
-            static Fill handleFill = visualConfigFill("ui/scrollpanel/handle_vertical_fill");
+            static VisualConfigColor handleBorder = VisualConfigColor("ui/scrollpanel/handle_border");
+            static VisualConfigFill handleFill = VisualConfigFill("ui/scrollpanel/handle_vertical_fill");
 
             XY handleOrigin = xySubtract(scrollbarPositions.first, {thickness, 0});
             SDL_Rect handleRect = {at.x + handleOrigin.x, at.y + handleOrigin.y, thickness, height};
             if (mouseInScrollbar) {
                 handleFill.fill(handleRect);
-                SDL_SetRenderDrawColor(g_rd, handleBorderC.r, handleBorderC.g, handleBorderC.b, handleBorderC.a);
+                SDL_SetRenderDrawColor(g_rd, handleBorder.r, handleBorder.g, handleBorder.b, handleBorder.a);
                 SDL_RenderDrawRect(g_rd, &handleRect);
                 if (thickness > 4) {
                     XY midpoint = xyAdd(at, statLineEndpoint(scrollbarPositions.first, scrollbarPositions.second, 0.5));
@@ -232,7 +245,7 @@ void ScrollingPanel::renderVerticalScrollbar(XY at) {
                     }
                 }
             } else {
-                Fill::Solid(handleBorder).fill(handleRect);
+                Fill::Solid(sdlcolorToUint32(handleBorder)).fill(handleRect);
             }
         }
     }
@@ -265,25 +278,24 @@ void ScrollingPanel::renderHorizontalScrollbar(XY at) {
                 Fill::Solid(0xa0000000).fill(wholeHScrollbarAreaRect);
 
                 //border line
-                static SDL_Color handleBorder = visualConfigColor("ui/scrollpanel/handle_border");
+                static VisualConfigColor handleBorder = VisualConfigColor("ui/scrollpanel/handle_border");
                 SDL_SetRenderDrawColor(g_rd, handleBorder.r, handleBorder.g, handleBorder.b, handleBorder.a);
                 XY p1 = {0, wxHeight - UISCALED(scrollbarThickness) - 4};
                 XY p2 = xyAdd(p1, {wxWidth, 0});
                 drawLine(xyAdd(at,p1), xyAdd(at,p2), XM1PW3P1(horizontalScrollbarHoverTimer.percentElapsedTime(800)));
             }
 
-            static u32 handleBorder = visualConfigHexU32("ui/scrollpanel/handle_border");
-            static SDL_Color handleBorderC = uint32ToSDLColor(handleBorder);
-            static Fill handleFill = visualConfigFill("ui/scrollpanel/handle_horizontal_fill");
+            static VisualConfigColor handleBorder = VisualConfigColor("ui/scrollpanel/handle_border");
+            static VisualConfigFill handleFill = VisualConfigFill("ui/scrollpanel/handle_horizontal_fill");
 
             XY handleOrigin = xySubtract(scrollbarPositions.first, {0, thickness});
             SDL_Rect handleRect = {at.x + handleOrigin.x, at.y + handleOrigin.y, width, thickness};
             if (mouseInScrollbar) {
                 handleFill.fill(handleRect);
-                SDL_SetRenderDrawColor(g_rd, handleBorderC.r, handleBorderC.g, handleBorderC.b, handleBorderC.a);
+                SDL_SetRenderDrawColor(g_rd, handleBorder.r, handleBorder.g, handleBorder.b, handleBorder.a);
                 SDL_RenderDrawRect(g_rd, &handleRect);
             } else {
-                Fill::Solid(handleBorder).fill(handleRect);
+                Fill::Solid(sdlcolorToUint32(handleBorder)).fill(handleRect);
             }
         }
     }
