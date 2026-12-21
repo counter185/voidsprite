@@ -145,6 +145,13 @@ PopupGlobalConfig::PopupGlobalConfig()
 
     tabVisualStack->addWidgetNoRecalc(optionCheckbox(TL("vsp.config.opt.vsync"), TL("vsp.config.opt.vsync.desc"), &g_config.vsync));
 
+    UIDynamicLabel* scaleText = new UIDynamicLabel(
+        []() { 
+            return frmt("{}% ({}x{})",
+                g_currentWindow->renderScale * 100, g_currentWindow->unscaledWindowSize.x, g_currentWindow->unscaledWindowSize.y); 
+        }, 14);
+    scaleText->color.a = 0x80;
+
     UIButton* upscale = new UIButton("+");
     upscale->wxWidth = 30;
     upscale->onClickCallback = [](...) { main_renderScaleUp(); };
@@ -157,9 +164,7 @@ PopupGlobalConfig::PopupGlobalConfig()
         Panel::Space(20,1),
         upscale,
         downscale,
-        new UIDynamicLabel([]() { return frmt("{}% ({}x{})", 
-            g_currentWindow->renderScale * 100, g_currentWindow->unscaledWindowSize.x, g_currentWindow->unscaledWindowSize.y); },
-            14, 0xFF808080)
+        scaleText
     }));
 
     uiScaleWhole = (int)(g_config.uiScale * 100);

@@ -22,6 +22,8 @@ std::unordered_map<std::string, const char*> defaultThemes = {
     "{\"simple\":{\"bg2\":\"FF2C2C2C\",\"bg\":\"FF656565\",\"fg\":\"FFFFFFFF\",\"gen_gradients\":false},\"maineditor\":{\"accent\":\"90D2FF\",\"canvas_border\":\"FFFFFFFF\",\"bg\":\"fill:solid:FF2C2C2C\",\"bg_anim_allowed\":\"0\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"general\":{\"font\":\"\",\"icon_color_mod\":\"FFFFFFFF\"},\"ui\":{\"label\":{\"color\":\"FFFFFFFF\"},\"textfield\":{\"bg\":\"fill:solid:FF2C2C2C\",\"border\":\"FFFFFFFF\",\"text\":\"FFFFFFFF\"}},\"launchpad\":{\"hours_color\":\"FFFFFFFF\",\"minutes_color\":\"FFA9A9A9\",\"seconds_color\":\"FF8D8D8D\",\"last_open_files\":{\"bg\":\"fill:solid:FF2C2C2C\",\"not_found\":\"FFFF5A5A\"}},\"meta\":{\"author\":\"VerbenaIDK\",\"description\":\"Desaturated and gray, should alter your color perception less.\",\"name\":\"NeutralSprite\",\"ver\":\"1.0\"}}"},
     {"overcast",
     "{\"simple\":{\"bg2\":\"000000\",\"bg\":\"242424\",\"fg\":\"7C7C7C\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"ZLD1\",\"description\":\"dark gray theme\",\"name\":\"Overcast\",\"ver\":\"1\"}}"},
+    {"oledblack",
+    "{\"simple\":{\"bg2\":\"000000\",\"bg\":\"000000\",\"fg\":\"E0E0E0\",\"gen_gradients\":false},\"maineditor\":{\"bg_anim_allowed\":\"0\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"cntrpl\",\"description\":\"Full black theme with no gradients for OLED displays\",\"name\":\"OLED Black\",\"ver\":\"1\"}}"}
 };
 
 std::unordered_map<std::string, std::string> defaultVisualConfig = {
