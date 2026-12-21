@@ -6,6 +6,7 @@
 #include "mathops.h"
 #include "Notification.h"
 #include "json/json.hpp"
+#include "FileIO.h"
 
 std::unordered_map<std::string, const char*> defaultThemes = {
     {"nightfall", 
@@ -432,6 +433,52 @@ std::unordered_map<std::string, std::string> loadVisualConfig(PlatformNativePath
     }
 }
 
+u32 ParseKDEColor(std::string k) {
+    try {
+        auto s = splitString(k, ',');
+        return PackRGBAtoARGB(
+            std::stoul(s[0]),
+            std::stoul(s[1]),
+            std::stoul(s[2]),
+            255
+        );
+    }
+    catch (std::exception&) {
+        return 0xFF000000;
+    }
+}
+
+std::unordered_map<std::string, std::string> loadVisualConfigFromKDEColorScheme(PlatformNativePathString path) {
+    auto ini = parseINIWithSections(path);
+    if (!ini.empty()) {
+        nlohmann::json j = nlohmann::json::object();
+        j["meta"] = nlohmann::json::object();
+        j["meta"]["ver"] = "1";
+        j["meta"]["name"] = ini["General"]["Name"];
+        j["meta"]["description"] = ini["General"]["Description"];
+        j["meta"]["author"] = "[KDE theme importer]";
+
+        j["maineditor"] = nlohmann::json::object();
+        j["maineditor"]["colorpicker"] = nlohmann::json::object();
+        j["maineditor"]["colorpicker"]["bg_autocolor"] = "0";
+
+        j["simple"] = nlohmann::json::object();
+        j["simple"]["bg2"] = frmt("{:08X}", ParseKDEColor(ini["Colors:Window"]["BackgroundNormal"]));
+        j["simple"]["bg"] = frmt("{:08X}", ParseKDEColor(ini["Colors:Window"]["BackgroundAlternate"]));
+        j["simple"]["fg"] = frmt("{:08X}", ParseKDEColor(ini["Colors:Window"]["ForegroundNormal"]));
+
+        j["ui"] = nlohmann::json::object();
+        j["ui"]["button"] = nlohmann::json::object();
+        j["ui"]["button"]["bg"] = Fill::Solid(ParseKDEColor(ini["Colors:Button"]["BackgroundNormal"])).serialize();
+
+        return loadVisualConfigFromString(j.dump());
+    }
+    else {
+        logerr(frmt("Error opening file for reading: {}", convertStringToUTF8OnWin32(path)));
+        return {};
+    }
+}
+
 bool g_usingDefaultVisualConfig()
 {
     return !customVisualConfigLoaded;
@@ -440,26 +487,28 @@ PlatformNativePathString g_getCustomVisualConfigRoot() {
     return customVisualConfigRoot;
 }
 
+VisualConfigMeta makeVisualConfigMeta(std::unordered_map<std::string, std::string>& vc) {
+    VisualConfigMeta meta{};
+    meta.name = vc["meta/name"];
+    meta.description = vc["meta/description"];
+    try {
+        meta.previewBG = vc.contains("ui/button/bg") ? Fill::deserialize(vc["ui/button/bg"])
+            : meta.previewBG;
+        meta.previewColor = vc.contains("ui/button/text_focused") ? uint32ToSDLColor(std::stoul(vc["ui/button/text_focused"], NULL, 16))
+            : meta.previewColor;
+    }
+    catch (std::exception&) {}
+    return meta;
+}
+
 std::vector<VisualConfigMeta> g_getAvailableVisualConfigs()
 {
     PlatformNativePathString vcpath = platformEnsureDirAndGetConfigFilePath() + convertStringOnWin32("/visualconfigs");
     std::vector<VisualConfigMeta> ret;
     for (auto& [key, vc] : defaultThemes) {
         auto newvc = loadVisualConfigFromString(vc);
-        VisualConfigMeta meta{};
+        VisualConfigMeta meta = makeVisualConfigMeta(newvc);
         meta.path = convertStringOnWin32("default:" + key);
-        meta.name = newvc["meta/name"];
-        meta.description = newvc["meta/description"];
-        try {
-            if (newvc.contains("ui/button/bg")) {
-                meta.previewBG = Fill::deserialize(newvc["ui/button/bg"]);
-            }
-
-            if (newvc.contains("ui/button/text_focused")) {
-                meta.previewColor = uint32ToSDLColor(std::stoul(newvc["ui/button/text_focused"], NULL, 16));
-            }
-        }
-        catch (std::exception&) {}
         ret.push_back(meta);
     }
 
@@ -468,40 +517,22 @@ std::vector<VisualConfigMeta> g_getAvailableVisualConfigs()
             && !stringEndsWithIgnoreCase(convertStringToUTF8OnWin32(vc), "sample_config.json")) {
 
             auto newvc = loadVisualConfig(vc);
-            VisualConfigMeta meta{};
+            VisualConfigMeta meta = makeVisualConfigMeta(newvc);
             meta.path = vc;
-            meta.name = newvc["meta/name"];
-            meta.description = newvc["meta/description"];
-            try {
-                if (newvc.contains("ui/button/bg")) {
-                    meta.previewBG = Fill::deserialize(newvc["ui/button/bg"]);
-                }
-
-                if (newvc.contains("ui/button/text_focused")) {
-                    meta.previewColor = uint32ToSDLColor(std::stoul(newvc["ui/button/text_focused"], NULL, 16));
-                }
-            }
-            catch (std::exception&) {}
+            ret.push_back(meta);
+        }
+        else if (stringEndsWithIgnoreCase(convertStringToUTF8OnWin32(vc), ".colors")) {
+            auto newvc = loadVisualConfigFromKDEColorScheme(vc);
+            VisualConfigMeta meta = makeVisualConfigMeta(newvc);
+            meta.path = vc;
             ret.push_back(meta);
         }
         else if (std::filesystem::is_directory(vc)) {
             if (std::filesystem::exists(vc + convertStringOnWin32("/config.json"))) {
                 try {
                     auto newvc = loadVisualConfig(vc + convertStringOnWin32("/config.json"));
-                    VisualConfigMeta meta{};
+                    VisualConfigMeta meta = makeVisualConfigMeta(newvc);
                     meta.path = vc;
-                    meta.name = newvc["meta/name"];
-                    meta.description = newvc["meta/description"];
-                    try {
-                        if (newvc.contains("ui/button/bg")) {
-                            meta.previewBG = Fill::deserialize(newvc["ui/button/bg"]);
-                        }
-
-                        if (newvc.contains("ui/button/text_focused")) {
-                            meta.previewColor = uint32ToSDLColor(std::stoul(newvc["ui/button/text_focused"], NULL, 16));
-                        }
-                    }
-                    catch (std::exception&) {}
                     ret.push_back(meta);
                 }
                 catch (std::exception& e) {
@@ -531,6 +562,12 @@ bool g_loadVisualConfig(PlatformNativePathString path) {
     else if (std::filesystem::exists(path)) {
         if (stringEndsWithIgnoreCase(convertStringToUTF8OnWin32(path), ".json")) {
             customVisualConfig = loadVisualConfig(path);
+            customVisualConfigLoaded = customVisualConfig.size() > 0;
+            customVisualConfigRoot = platformEnsureDirAndGetConfigFilePath() + convertStringOnWin32("/visualconfigs");
+            return customVisualConfigLoaded;
+        }
+        else if (stringEndsWithIgnoreCase(convertStringToUTF8OnWin32(path), ".colors")) {
+            customVisualConfig = loadVisualConfigFromKDEColorScheme(path);
             customVisualConfigLoaded = customVisualConfig.size() > 0;
             customVisualConfigRoot = platformEnsureDirAndGetConfigFilePath() + convertStringOnWin32("/visualconfigs");
             return customVisualConfigLoaded;

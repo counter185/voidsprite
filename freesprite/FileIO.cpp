@@ -118,21 +118,64 @@ std::string getAllLibsVersions() {
 std::map<std::string, std::string> parseINI(PlatformNativePathString path)
 {
     std::ifstream infile = platformOpenIFStream(path);
-    std::map<std::string, std::string> ret;
-    std::string line;
-    while (std::getline(infile, line)) {
-        if (line.empty() || line[0] == ';') continue;
-        size_t pos = line.find('=');
-        if (pos != std::string::npos) {
-            std::string key = line.substr(0, pos);
-            std::string value = line.substr(pos + 1);
-            if (value.size() >= 2 && value[0] == '\"' && value[value.size() - 1] == '\"') {
-                value = value.substr(1, value.size() - 2);
+    if (infile.is_open()) {
+        std::map<std::string, std::string> ret;
+        std::string line;
+        while (std::getline(infile, line)) {
+            if (line.empty() || line[0] == ';') continue;
+            size_t pos = line.find('=');
+            if (pos != std::string::npos) {
+                std::string key = line.substr(0, pos);
+                std::string value = line.substr(pos + 1);
+                if (value.size() >= 2 && value[0] == '\"' && value[value.size() - 1] == '\"') {
+                    value = value.substr(1, value.size() - 2);
+                }
+                ret[key] = value;
             }
-            ret[key] = value;
         }
+        return ret;
     }
-    return ret;
+    return {};
+}
+
+std::map<std::string, std::map<std::string, std::string>> parseINIWithSections(PlatformNativePathString path)
+{
+    std::ifstream infile = platformOpenIFStream(path);
+    if (infile.is_open()) {
+        std::map<std::string, std::map<std::string, std::string>> ret;
+        std::string currentSection = "";
+        std::string line = "";
+
+        while (std::getline(infile, line)) {
+
+            while (!line.empty() && line[0] == ' ') {
+                line = line.substr(1);
+            }
+            while (!line.empty() && line.back() == ' ') {
+                line.pop_back();
+            }
+
+            if (line.empty() || line[0] == ';') continue;
+
+            if (stringStartsWithIgnoreCase(line, "[") && stringEndsWithIgnoreCase(line, "]")) {
+                currentSection = line.substr(1, line.size() - 2);
+            }
+            else {
+                size_t pos = line.find('=');
+                if (pos != std::string::npos) {
+                    std::string key = line.substr(0, pos);
+                    std::string value = line.substr(pos + 1);
+                    if (value.size() >= 2 && value[0] == '\"' && value[value.size() - 1] == '\"') {
+                        value = value.substr(1, value.size() - 2);
+                    }
+                    ret[currentSection][key] = value;
+                }
+            }
+        }
+
+        return ret;
+    }
+    return {};
 }
 
 void detile(Layer* ret, XY tileSize) {

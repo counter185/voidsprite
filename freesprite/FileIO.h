@@ -10,6 +10,7 @@
 std::string getAllLibsVersions();
 
 std::map<std::string, std::string> parseINI(PlatformNativePathString path);
+std::map<std::string, std::map<std::string, std::string>> parseINIWithSections(PlatformNativePathString path);
 
 uint8_t* DecompressMarioPaintSRM(FILE* f);
 
