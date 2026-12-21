@@ -532,7 +532,8 @@ void PanelNewImage::populateTemplatesPanel()
             button->wxHeight = 50;
 
             UILabel* descLabel = new UILabel(templ->getDescription(), { 6, 26 }, 14);
-            descLabel->color = SDL_Color{ 255,255,255,0x80 };
+            descLabel->color = button->colorTextUnfocused;
+            descLabel->color.a = 0x80;
             p->subWidgets.addDrawable(descLabel);
         }
     }
@@ -899,6 +900,14 @@ void StartScreen::renderFeaturedImages()
     if (g_config.showFeaturedUGC && g_featuredImagesLoaded && !g_featured.empty()) {
         featuredImagesTimer.startIfNotStarted();
 
+        static VisualConfigColor textColor = VisualConfigColor("ui/label/color");
+        SDL_Color textColor127 = textColor, 
+            textColor180 = textColor, 
+            textColor220 = textColor;
+        textColor127.a = 127;
+        textColor180.a = 127;
+        textColor220.a = 220;
+
         const int featuredImageAppearTime = 10000;
         double percentElapsed = featuredImagesTimer.percentElapsedTime(featuredImageAppearTime);
         if (percentElapsed >= 1.0) {
@@ -919,10 +928,10 @@ void StartScreen::renderFeaturedImages()
             targetSize = { 512, 512 };
         }
 
-        g_fnt->RenderString("Featured", origin.x, origin.y, { 255,255,255,255, }, UISCALED(22));
+        g_fnt->RenderString("Featured", origin.x, origin.y, textColor, UISCALED(22));
         origin.y += UISCALED(26);
         if (g_motd != "") {
-            g_fnt->RenderString(g_motd, origin.x, origin.y, { 255,255,255,127, }, UISCALED(16));
+            g_fnt->RenderString(g_motd, origin.x, origin.y, textColor127, UISCALED(16));
             origin.y += UISCALED(24);
         }
         if (!g_featured.empty()) {
@@ -947,7 +956,7 @@ void StartScreen::renderFeaturedImages()
 
             SDL_Rect imgRect = { origin.x, origin.y, imgSize.x, imgSize.y };
             ll->render(imgRect, clipRect);
-            SDL_SetRenderDrawColor(g_rd, 255, 255, 255, 80);
+            SDL_SetRenderDrawColor(g_rd, textColor.r, textColor.g, textColor.b, 80);
             SDL_RenderDrawRect(g_rd, &imgRect);
 
             //render hovered image
@@ -978,7 +987,7 @@ void StartScreen::renderFeaturedImages()
                     }
                     ll->render(fullRect, clipRect, 255);
 
-                    SDL_SetRenderDrawColor(g_rd, 255, 255, 255, 80);
+                    SDL_SetRenderDrawColor(g_rd, textColor.r, textColor.g, textColor.b, 80);
                     SDL_RenderDrawRect(g_rd, &fullRect);
                 });
             }
@@ -991,11 +1000,11 @@ void StartScreen::renderFeaturedImages()
             timeBarRect.y += imgRect.h;
             timeBarRect.w *= percentElapsed;
             if (g_featured.size() > 0) {
-                SDL_SetRenderDrawColor(g_rd, 255, 255, 255, 120);
+                SDL_SetRenderDrawColor(g_rd, textColor.r, textColor.g, textColor.b, 120);
                 SDL_RenderFillRect(g_rd, &timeBarRect);
             }
 
-            g_fnt->RenderString(frmt("{}/{}", featuredCurrentImage + 1, g_featured.size()), timeBarRect.x + imgRect.w + 2, timeBarRect.y - UISCALED(22), { 255,255,255,120 }, UISCALED(18));
+            g_fnt->RenderString(frmt("{}/{}", featuredCurrentImage + 1, g_featured.size()), timeBarRect.x + imgRect.w + 2, timeBarRect.y - UISCALED(22), textColor127, UISCALED(18));
 
             if (compactLayout) {
                 origin.x += imgRect.w + UISCALED(10);
@@ -1004,14 +1013,14 @@ void StartScreen::renderFeaturedImages()
                 origin.y += imgRect.h + UISCALED(4);
             }
             XY ep = origin;
-            ep = g_fnt->RenderString(feat.title + " ", origin.x, origin.y, {255,255,255,220,}, UISCALED(18));
+            ep = g_fnt->RenderString(feat.title + " ", origin.x, origin.y, textColor220, UISCALED(18));
             origin.y += UISCALED(20);
             if (feat.artistName != "") {
-                g_fnt->RenderString(frmt("by {}", feat.artistName), origin.x, origin.y, {255,255,255,180,}, UISCALED(14));
+                g_fnt->RenderString(frmt("by {}", feat.artistName), origin.x, origin.y, textColor180, UISCALED(14));
                 origin.y += UISCALED(18);
             }
             if (feat.artistLinks != "") {
-                g_fnt->RenderString(feat.artistLinks, origin.x, origin.y, {255,255,255,127,}, UISCALED(12));
+                g_fnt->RenderString(feat.artistLinks, origin.x, origin.y, textColor127, UISCALED(12));
                 origin.y += UISCALED(16);
             }
         }

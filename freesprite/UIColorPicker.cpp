@@ -108,9 +108,9 @@ UIColorPicker::UIColorPicker()
     txtV = new UITextField();
     txtH->tooltip = txtS->tooltip = txtV->tooltip = "Must be a floating point number";
     txtR->tooltip = txtG->tooltip = txtB->tooltip = "Must be a whole number from 0 to 255.\nFor hex numbers, enter x<number>";
-    txtR->textColor = { 0xff,0,0,0xff };
-    txtG->textColor = { 0,0xff,0,0xff };
-    txtB->textColor = { 0,0,0xff,0xff };
+    txtR->textColor = visualConfigColor("maineditor/colorpicker/color_red");
+    txtG->textColor = visualConfigColor("maineditor/colorpicker/color_green");
+    txtB->textColor = visualConfigColor("maineditor/colorpicker/color_blue");
     txtR->wxWidth = txtG->wxWidth = txtB->wxWidth = 60;
     txtH->wxWidth = txtS->wxWidth = txtV->wxWidth = 120;
     txtR->wxHeight = txtG->wxHeight = txtB->wxHeight = txtH->wxHeight = txtS->wxHeight = txtV->wxHeight = 28;

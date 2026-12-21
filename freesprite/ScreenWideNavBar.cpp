@@ -57,6 +57,8 @@ void ScreenWideNavBar::render(XY position) {
     //fill navbar background
     static VisualConfigFill bgUnfocused = VisualConfigFill("navbar/bg_unfocused");
     static VisualConfigFill bgFocused = VisualConfigFill("navbar/bg_focused");
+    static VisualConfigFill bgSectionHint = VisualConfigFill("navbar/sectionhint_bg");
+    static VisualConfigFill bgActionHint = VisualConfigFill("navbar/actionhint_bg");
 
     static VisualConfigColor iconColorModC = VisualConfigColor("general/icon_color_mod");
     static VisualConfigColor sectionHintColorC = VisualConfigColor("navbar/sectionhint");
@@ -80,7 +82,7 @@ void ScreenWideNavBar::render(XY position) {
                 if (section.button != NULL) {
                     XY underButton = xyAdd(section.button->position, { 0, (int)(section.button->wxHeight * XM1PW3P1(focusTimer.percentElapsedTime(200))) });
                     SDL_Rect underButtonRect = { underButton.x, underButton.y, section.button->wxWidth, 60 };
-                    Fill::ThreePointVerticalGradient(0xFF000000, 0xFF000000, 0xE0000000, 0xE0000000, 0x00000000, 0x00000000).fill(underButtonRect);
+                    bgSectionHint.fill(underButtonRect);
                     g_fnt->RenderString(frmt("[{}]", SDL_GetScancodeName(scancode)), underButton.x + 5, underButton.y, 
                         { sectionHintColor.r,sectionHintColor.g,sectionHintColor.b,(u8)(220 * focusTimer.percentElapsedTime(200))}, UISCALED(26));
                 }
@@ -96,7 +98,7 @@ void ScreenWideNavBar::render(XY position) {
                     UIButton* btn = submenuActionsNow[i];
                     XY buttonEndpoint = xyAdd(xyAdd(submenuPanel->position, btn->position), { (int)(btn->wxWidth - 30 + (30 * XM1PW3P1(submenuOpenTimer.percentElapsedTime(200)))), 0 });
                     SDL_Rect rightOfButtonRect = { buttonEndpoint.x, buttonEndpoint.y, 90, btn->wxHeight };
-                    Fill::Gradient(0xFF000000, 0x00000000, 0xFF000000, 0x00000000).fill(rightOfButtonRect);
+                    bgActionHint.fill(rightOfButtonRect);
                     g_fnt->RenderString(frmt("[{}]", SDL_GetScancodeName(subScancode)), buttonEndpoint.x + 5, buttonEndpoint.y, 
                         { actionHintColor.r, actionHintColor.g, actionHintColor.b, (u8)(220 * submenuOpenTimer.percentElapsedTime(200)) }, UISCALED(18));
                 }

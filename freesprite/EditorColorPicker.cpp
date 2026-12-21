@@ -38,7 +38,6 @@ EditorColorPicker::EditorColorPicker(MainEditor* c) : callerColorList(c) {
         UINumberInputField* alphaInput = new UINumberInputField((int*)&c->pickedAlpha);
         alphaInput->position = { 230, 350 };
         alphaInput->wxWidth = g_fnt->StatStringDimensions("888_").x + 4;
-        alphaInput->textColor = SDL_Color{ 255, 255, 255, 255 };
         alphaInput->tooltip = "Alpha (transparency)";
         alphaInput->validateFunction = [](int v) { return v >= 0 && v <= 255; };
         alphaInput->valueUpdatedCallback = [this](int newVal) {
@@ -84,8 +83,11 @@ void EditorColorPicker::renderAfterBG(XY position)
 }
 
 void EditorColorPicker::updateEraserAndAlphaBlendButtons() {
-    eraserButton->fill = caller->eraserMode ? Fill::Gradient(0x30FFFFFF, 0x80000000, 0x80FFFFFF, 0x30FFFFFF)
-                                            : Fill::Gradient(0x80000000, 0x80000000, 0x80707070, 0x80000000);
+    static VisualConfigFill eraserFill = VisualConfigFill("maineditor/colorpicker/eraser_bg");
+    static VisualConfigFill eraserActiveFill = VisualConfigFill("maineditor/colorpicker/eraser_active_bg");
+
+
+    eraserButton->fill = caller->eraserMode ? eraserActiveFill : eraserFill;
 }
 
 void EditorColorPicker::_toggleEraser() {

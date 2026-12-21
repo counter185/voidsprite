@@ -611,6 +611,7 @@ PopupGlobalConfig::PopupGlobalConfig()
         if (visualConfigChanged) {
             g_loadVisualConfig(convertStringOnWin32(g_config.customVisualConfigPath));
             g_reloadFonts();
+            VisualConfigObserver::notifyAll();
         }
         closePopup();
     };

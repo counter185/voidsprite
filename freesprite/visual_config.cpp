@@ -56,6 +56,11 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"maineditor/bg_alt", Fill::Gradient(0xFFDFDFDF,0xFFDFDFDF,0xFFDFDFDF,0xFF808080).serialize()},
     {"maineditor/comments/fill", Fill::Gradient(0xA0000000, 0xA0000000, 0x70000000, 0x70000000).serialize()},
     {"maineditor/colorpicker/bg_autocolor", "1"},
+    {"maineditor/colorpicker/eraser_bg", Fill::Gradient(0x80000000, 0x80000000, 0x80707070, 0x80000000).serialize()},
+    {"maineditor/colorpicker/eraser_active_bg", Fill::Gradient(0x80707070, 0x80000000, 0x80FFFFFF, 0x80707070).serialize()},
+    {"maineditor/colorpicker/color_red", "FFFF3232"},
+    {"maineditor/colorpicker/color_green", "FF50FF50"},
+    {"maineditor/colorpicker/color_blue", "FF189AFF"},
     {"maineditor/brushpicker/tool_bg", Fill::Gradient(0xD0000000, 0xD0000000, 0xD0000000, 0xD0505050).serialize()},
     {"maineditor/brushpicker/tool_withrightclick_bg", Fill::Gradient(0xD0000000, 0xD0000000, 0xD0000000, 0xD000AEFF).serialize()},
     {"maineditor/brushpicker/tool_selected_bg", Fill::Gradient(0x80FFFFFF, 0x40FFFFFF, 0x40FFFFFF, 0x40000000).serialize()},
@@ -119,7 +124,9 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"navbar/bg_focused", Fill::Solid(0xA0000000).serialize()},
     {"navbar/button/bg", Fill::Gradient(0x70424242, 0x70424242, 0x70000000, 0x70000000).serialize()},
     {"navbar/sectionhint", "FFC8C8C8"},
+    {"navbar/sectionhint_bg", Fill::ThreePointVerticalGradient(0xFF000000, 0xFF000000, 0xE0000000, 0xE0000000, 0x00000000, 0x00000000).serialize()},
     {"navbar/actionhint", "FFE6E6E6"},
+    {"navbar/actionhint_bg", Fill::Gradient(0xFF000000, 0x00000000, 0xFF000000, 0x00000000).serialize()},
     {"navbar/action_bg", Fill::Gradient(0xEA121212, 0xEA121212, 0xEA000000, 0xEA000000).serialize()},
     {"window/frameless/frame", "30FFFFFF"},
     {"window/frameless/window_button", Fill::Gradient(0xD0202020, 0xD0202020, 0xD0000000, 0xD0000000).serialize()},
@@ -141,6 +148,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     u32 backgroundDeep = simpleObj.contains("bg2") ? std::stoul(strBG2, NULL, 16) : 0xFF000000;
     u32 background = simpleObj.contains("bg") ? std::stoul(strBG, NULL, 16) : 0xFF000000;
     u32 foreground = simpleObj.contains("fg") ? std::stoul(strFG, NULL, 16) : 0xFF000000;
+    u32 colorToolAlt = simpleObj.contains("color_toolalt") ? std::stoul((std::string)simpleObj["color_toolalt"], NULL, 16) : 0xFF00AEFF;
 
     backgroundDeep |= strBG2.size() <= 6 ? 0xFF000000 : 0;
     background |= strBG.size() <= 6 ? 0xFF000000 : 0;
@@ -167,6 +175,18 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["maineditor/brushpicker/pattern_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xD0)).serialize();
     r["general/bottombar"] = Fill::Solid(modAlpha(backgroundDeep, 0xB0)).serialize();
     r["ui/slider/ind_shadow"] = frmt("{:08X}", backgroundDeep);
+    r["navbar/sectionhint_bg"] = Fill::ThreePointVerticalGradient(
+        modAlpha(backgroundDeep, 0xFF),
+        modAlpha(backgroundDeep, 0xFF),
+        modAlpha(backgroundDeep, 0xE0),
+        modAlpha(backgroundDeep, 0xE0),
+        modAlpha(backgroundDeep, 0x00),
+        modAlpha(backgroundDeep, 0x00)).serialize();
+    r["navbar/actionhint_bg"] = Fill::Gradient(
+        modAlpha(backgroundDeep, 0xFF),
+        modAlpha(backgroundDeep, 0x00),
+        modAlpha(backgroundDeep, 0xFF),
+        modAlpha(backgroundDeep, 0x00)).serialize();
 
     //background
     r["ui/panel/bg_unfocused_blurbehind"] = Fill::Solid(modAlpha(background, 0x90)).serialize();
@@ -210,6 +230,9 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["ui/button/focushighlight"] = frmt("{:08X}", modAlpha(foreground, 0x40));
     r["actionbar/separator"] = frmt("{:08X}", modAlpha(foreground, 0x40));
     r["ui/slider/ind_body"] = frmt("{:08X}", foreground);
+
+    //alt tool color
+    r["maineditor/brushpicker/tool_withrightclick_border"] = frmt("{:08X}", modAlpha(colorToolAlt, 0x80));
 
     //mix of multiple
     if (generateGradients) {
@@ -299,6 +322,24 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
             modAlpha(alphaBlend(backgroundDeep, modAlpha(foreground, 0x12)), 0xEA), 
             modAlpha(backgroundDeep, 0xEA), 
             modAlpha(backgroundDeep, 0xEA)).serialize();
+
+        r["maineditor/brushpicker/tool_withrightclick_bg"] = Fill::Gradient(
+            modAlpha(backgroundDeep, 0xD0), 
+            modAlpha(backgroundDeep, 0xD0), 
+            modAlpha(backgroundDeep, 0xD0), 
+            modAlpha(colorToolAlt, 0xD0)).serialize();
+
+        r["maineditor/colorpicker/eraser_bg"] = Fill::Gradient(
+            modAlpha(backgroundDeep, 0x80),
+            modAlpha(backgroundDeep, 0x80),
+            modAlpha(alphaBlend(backgroundDeep, modAlpha(foreground, 0x70)), 0x80),
+            modAlpha(backgroundDeep, 0x80)).serialize();
+
+        r["maineditor/colorpicker/eraser_active_bg"] = Fill::Gradient(
+            modAlpha(alphaBlend(backgroundDeep, modAlpha(foreground, 0x70)), 0x80),
+            modAlpha(backgroundDeep, 0x80),
+            modAlpha(foreground, 0x80),
+            modAlpha(alphaBlend(backgroundDeep, modAlpha(foreground, 0x70)), 0x80)).serialize();
     }
     else {
         r["ui/tabs/bg_focused"] = Fill::Solid(background).serialize();
@@ -318,6 +359,9 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
         r["maineditor/brushpicker/option_active_bg"] = Fill::Solid(modAlpha(foreground, 0x60)).serialize();
         r["maineditor/brushpicker/pattern_active_bg"] = Fill::Solid(modAlpha(foreground, 0x80)).serialize();
         r["navbar/action_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xEA)).serialize();
+        r["maineditor/brushpicker/tool_withrightclick_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xD0)).serialize();
+        r["maineditor/colorpicker/eraser_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0x80)).serialize();
+        r["maineditor/colorpicker/eraser_active_bg"] = Fill::Solid(modAlpha(foreground, 0x80)).serialize();
     }
 
     return r;
@@ -466,6 +510,7 @@ std::unordered_map<std::string, std::string> loadVisualConfigFromKDEColorScheme(
         j["simple"]["bg2"] = frmt("{:08X}", ParseKDEColor(ini["Colors:Window"]["BackgroundNormal"]));
         j["simple"]["bg"] = frmt("{:08X}", ParseKDEColor(ini["Colors:Window"]["BackgroundAlternate"]));
         j["simple"]["fg"] = frmt("{:08X}", ParseKDEColor(ini["Colors:Window"]["ForegroundNormal"]));
+        j["simple"]["gen_gradients"] = true;
 
         j["ui"] = nlohmann::json::object();
         j["ui"]["button"] = nlohmann::json::object();

@@ -219,13 +219,13 @@ void UITextField::renderTextFieldText(XY at)
     if (numericFieldCurrentOperation != '\0') {
         textEP.x += 10;
         double separatorAnimTimer = XM1PW3P1(numericFieldOperationTimer.percentElapsedTime(400));
-        SDL_SetRenderDrawColor(g_rd, 255, 255, 255, 255);
+        SDL_SetRenderDrawColor(g_rd, textColor.r, textColor.g, textColor.b, 255);
         drawLine({ textEP.x + 2, at.y }, { textEP.x + 2, at.y + wxHeight }, separatorAnimTimer);
 
         textEP.x += 10;
 
         textEP = g_fnt->RenderString(frmt("{} ", numericFieldCurrentOperation), textEP.x, textEP.y);
-        g_fnt->RenderString(frmt("{}_", numericFieldOperationBuffer), textEP.x, textEP.y, { 255,255,255,0xa0 });
+        g_fnt->RenderString(frmt("{}_", numericFieldOperationBuffer), textEP.x, textEP.y, { textColor.r,textColor.g,textColor.b, 0xa0 }, UISCALED(18));
     }
 }
 
@@ -400,20 +400,25 @@ void UIColorTextField::renderTextFieldText(XY at)
         UITextField::renderTextFieldText(at);
     }
     else {
+
+        static VisualConfigColor colorR = VisualConfigColor("maineditor/colorpicker/color_red");
+        static VisualConfigColor colorG = VisualConfigColor("maineditor/colorpicker/color_green");
+        static VisualConfigColor colorB = VisualConfigColor("maineditor/colorpicker/color_blue");
+
         int textPtr = 0;
         XY origin = xyAdd(at, { 2,2 });
         if (text[0] == '#') {
             origin = g_fnt->RenderString("#", origin.x, origin.y, SDL_Color{ 0x80,0x80,0x80,255 }, fontsize);
             textPtr++;
         }
-        origin = g_fnt->RenderString(text.substr(textPtr, ixmin(2, text.size() - textPtr)), origin.x, origin.y, SDL_Color{ 255,0x32,0x32,255 }, fontsize);
+        origin = g_fnt->RenderString(text.substr(textPtr, ixmin(2, text.size() - textPtr)), origin.x, origin.y, colorR, fontsize);
         textPtr += 2;
         if (textPtr < text.size()) {
-            origin = g_fnt->RenderString(text.substr(textPtr, ixmin(2, text.size() - textPtr)), origin.x, origin.y, SDL_Color{ 0x50,255,0x50,255 }, fontsize);
+            origin = g_fnt->RenderString(text.substr(textPtr, ixmin(2, text.size() - textPtr)), origin.x, origin.y, colorG, fontsize);
             textPtr += 2;
         }
         if (textPtr < text.size()) {
-            origin = g_fnt->RenderString(text.substr(textPtr, ixmin(2, text.size() - textPtr)), origin.x, origin.y, SDL_Color{ 0x18,0x9A,255,255 }, fontsize);
+            origin = g_fnt->RenderString(text.substr(textPtr, ixmin(2, text.size() - textPtr)), origin.x, origin.y, colorB, fontsize);
             textPtr += 2;
         }
         if (textPtr < text.size()) {
