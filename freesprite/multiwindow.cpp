@@ -536,20 +536,24 @@ void VSPWindow::doFrameDelay(u64 frameTime)
 void VSPWindow::renderDebugInfo()
 {
 #if _DEBUG
+    static VisualConfigColor textColor = VisualConfigColor("ui/label/color");
+    SDL_Color c = textColor;
+    c.a = 100;
+
     XY origin = { windowW - 240, windowH - 90 };
     for (auto& mem : g_named_memmap) {
         g_fnt->RenderString(frmt("{} | {}", mem.first, bytesToFriendlyString(mem.second)), origin.x,
-            origin.y, { 255, 255, 255, 100 }, 14);
+            origin.y, c, 14);
         origin.y -= 16;
     }
     g_fnt->RenderString(frmt("Textures created: {}", g_allocated_textures), origin.x, origin.y,
-        { 255, 255, 255, 100 }, 14);
+        c, 14);
     origin.y -= 16;
     g_fnt->RenderString(frmt("Drawables created: {}", g_createdDrawables), origin.x, origin.y,
-        { 255, 255, 255, 100 }, 14);
+        c, 14);
     origin.y -= 16;
     g_fnt->RenderString(frmt("Thumbnail cache: {}", bytesToFriendlyString(thumbnails_cacheSize)), origin.x, origin.y,
-        { 255, 255, 255, 100 }, 14);
+        c, 14);
     origin.y -= 16;
     //g_fnt->RenderString(frmt("{} FPS", lastFrameCount), origin.x, origin.y, { 255,255,255,100 }, 14);
     //origin.y -= 16;

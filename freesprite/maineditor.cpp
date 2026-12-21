@@ -1808,7 +1808,7 @@ void MainEditor::initToolParameters()
             if (prop.type != 3) {
                 valueLabel = new UILabel();
                 valueLabel->position = { x, 4 };
-                valueLabel->color = { 255,255,255,0xa0 };
+                valueLabel->color.a = 0xa0;
                 x += 40;
                 toolPropertiesPanel->subWidgets.addDrawable(valueLabel);
             }
