@@ -149,8 +149,7 @@ jobs:
           voidsprite.app.tar
 
   build-mac-arm64:
-    runs-on: macos-15
-    continue-on-error: ${{ inputs.common-only == true }}
+    runs-on: macos-latest
 
     steps:
     - uses: actions/checkout@v6
