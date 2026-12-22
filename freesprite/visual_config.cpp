@@ -11,6 +11,8 @@
 std::unordered_map<std::string, const char*> defaultThemes = {
     {"nightfall", 
     "{\"simple\":{\"bg2\":\"FF060717\",\"bg\":\"FF070737\",\"fg\":\"FFE2ACFF\",\"color_toolalt\":\"0003B8\",\"color_active\":\"0074FF\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"cntrpl\",\"description\":\"\",\"name\":\"Nightfall\",\"ver\":\"1\"}}" },
+    {"nightfallmidnight",
+    "{\"simple\":{\"bg2\":\"02030B\",\"bg\":\"03031C\",\"fg\":\"80C2FF\",\"color_toolalt\":\"0003B8\",\"color_active\":\"7F00FF\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"cntrpl\",\"description\":\"\",\"name\":\"Nightfall -midnight-\",\"ver\":\"1\"}}"},
     {"light",
     "{\"simple\":{\"bg2\":\"FFA0A0A0\",\"bg\":\"FFE0E0E0\",\"fg\":\"FF202020\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"cntrpl\",\"description\":\"Light mode theme\",\"name\":\"Light [BETA]\",\"ver\":\"1\"}}"},
     {"malachite",

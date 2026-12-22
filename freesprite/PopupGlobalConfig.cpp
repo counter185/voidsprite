@@ -73,7 +73,7 @@ PopupGlobalConfig::PopupGlobalConfig()
         -------------------------
     */
     ScrollingPanel* generalSettingsPanel = new ScrollingPanel();
-    generalSettingsPanel->position = { 0,0 };
+    generalSettingsPanel->position = { 1,0 };
     generalSettingsPanel->wxWidth = wxWidth - 20;
     generalSettingsPanel->wxHeight = wxHeight - 140;
     generalSettingsPanel->scrollVertically = true;
@@ -131,7 +131,7 @@ PopupGlobalConfig::PopupGlobalConfig()
         -------------------------
     */
     ScrollingPanel* visualSettingsPanel = new ScrollingPanel();
-    visualSettingsPanel->position = { 0,0 };
+    visualSettingsPanel->position = { 1,0 };
     visualSettingsPanel->wxWidth = wxWidth - 20;
     visualSettingsPanel->wxHeight = wxHeight - 140;
     visualSettingsPanel->scrollVertically = true;
@@ -317,7 +317,7 @@ PopupGlobalConfig::PopupGlobalConfig()
     */
 
     ScrollingPanel* editorSettingsPanel = new ScrollingPanel();
-    editorSettingsPanel->position = { 0,0 };
+    editorSettingsPanel->position = { 1,0 };
     editorSettingsPanel->wxWidth = wxWidth - 20;
     editorSettingsPanel->wxHeight = wxHeight - 140;
     editorSettingsPanel->scrollVertically = true;

@@ -77,7 +77,7 @@ PopupExportScaled::PopupExportScaled(MainEditor* parent)
 
     labelOutputSize = new UILabel();
     labelOutputSize->position = { 15, wxHeight - labelOutputSize->fontsize - 50 };
-    labelOutputSize->color = { 255,255,255,0xA0 };
+    labelOutputSize->color.a = 0xA0;
     wxsManager.addDrawable(labelOutputSize);
     
     tboxISX->onTextChangedCallback = tboxISY->onTextChangedCallback = 

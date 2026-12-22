@@ -57,8 +57,8 @@ void Panel::renderFocusBorder(XY at, SDL_Color color, double lightup)
     }
 
     SDL_SetRenderDrawColor(g_rd, color.r, color.g, color.b, 255);
-    drawLine({ at.x, at.y }, { at.x, at.y + dimensions.y }, percent);
-    drawLine({ at.x, at.y }, { at.x + dimensions.x, at.y }, percent);
+    drawLine({ at.x, at.y }, { at.x, at.y + dimensions.y-1 }, percent);
+    drawLine({ at.x, at.y }, { at.x + dimensions.x-1, at.y }, percent);
 }
 
 void Panel::renderFocusBorderLightup(XY at, SDL_Color c, XY size, double lightup)
