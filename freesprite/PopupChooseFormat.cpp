@@ -15,6 +15,11 @@ void PopupChooseFormat::buildFormatList() {
     std::vector<Drawable*> priority1Buttons;
     std::vector<Drawable*> priority2Buttons;
 
+    static VisualConfigFill fillFav = VisualConfigFill("popup/chooseformat/favourite_bg");
+    static VisualConfigColor colorFavText = VisualConfigColor("popup/chooseformat/favourite_text");
+    static VisualConfigFill fillHighlight = VisualConfigFill("popup/chooseformat/highlight_bg");
+    static VisualConfigColor colorHighlightText = VisualConfigColor("popup/chooseformat/highlight_text");
+
     for (auto& f : formats) {
         if (filterQuery.empty() || stringContainsIgnoreCase(f.name, filterQuery) || stringContainsIgnoreCase(f.extension, filterQuery)) {
             FormatDef* ptr = &f;
@@ -62,8 +67,8 @@ void PopupChooseFormat::buildFormatList() {
                         }}
                     }));
                 };
-                btn->fill = Fill::Gradient(0xD02D2C19, 0xD0000000, 0xD02D2C19, 0xD0000000);
-                btn->colorTextFocused = btn->colorTextUnfocused = SDL_Color{ 0xFF, 0xF3, 0x8A, 0xff };
+                btn->fill = fillFav;
+                btn->colorTextFocused = btn->colorTextUnfocused = colorFavText;
                 priority1Buttons.push_back(newButton);
             }
             else {
@@ -77,8 +82,8 @@ void PopupChooseFormat::buildFormatList() {
                     }));
                 };
                 if (highlightUdata != NULL && f.udata == highlightUdata) {
-                    btn->fill = Fill::Gradient(0xD0192D2C, 0xD0000000, 0xD0192D2C, 0xD0000000);
-                    btn->colorTextFocused = btn->colorTextUnfocused = SDL_Color{ 0x8A, 0xFF, 0xFA, 0xff };
+                    btn->fill = fillHighlight;
+                    btn->colorTextFocused = btn->colorTextUnfocused = colorHighlightText;
                     priority2Buttons.insert(priority2Buttons.begin(), newButton);
                 }
                 else {
@@ -91,7 +96,7 @@ void PopupChooseFormat::buildFormatList() {
 
     if (!priority1Buttons.empty()) {
         UILabel* favsLabel = new UILabel("Favourites", { 0,0 }, 23);
-        favsLabel->color = SDL_Color{ 0xFF, 0xF3, 0x8A, 0xff };
+        favsLabel->color = colorFavText;
         priority1Buttons.insert(priority1Buttons.begin(), UIStackPanel::Horizontal(0, {
             Panel::Space(5, 0),
             favsLabel
