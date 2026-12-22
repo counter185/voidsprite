@@ -138,6 +138,11 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"window/frameless/window_button_icon", "FFFFFFFF"},
     {"window/frameless/window_button_highlight", Fill::Gradient(0xD0303030, 0xD0303030, 0xD0606060, 0xD0606060).serialize()},
     {"window/frameless/window_close_button_highlight", Fill::Gradient(0xD0300000, 0xD0300000, 0xD0600000, 0xD0600000).serialize()},
+    {"window/sessionlist/bg", Fill::Solid(0x20FFFFFF).serialize()},
+    {"window/sessionlist/active_bg", Fill::Solid(0x80FFFFFF).serialize()},
+    {"window/sessionlist/fav_bg", Fill::Solid(0x2000FF00).serialize()},
+    {"window/sessionlist/fav_active_bg", Fill::Solid(0x8000FF00).serialize()},
+    {"window/sessionlist/linked_indicator", "FF93D2FF"},
     {"notification/bg", "F0000000"},
     {"notification/text_title", "FFFFFFFF"},
     {"notification/text_msg", "D0FFFFFF"},
@@ -233,6 +238,8 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["general/otherscreen_bg_lines"] = frmt("{:08X}", foreground);
     r["actionbar/separator"] = frmt("{:08X}", modAlpha(foreground, 0x40));
     r["ui/slider/ind_body"] = frmt("{:08X}", foreground);
+    r["window/sessionlist/bg"] = Fill::Solid(modAlpha(foreground, 0x20)).serialize();
+    r["window/sessionlist/active_bg"] = Fill::Solid(modAlpha(foreground, 0xFF)).serialize();
 
     //alt tool color
     r["maineditor/brushpicker/tool_withrightclick_border"] = frmt("{:08X}", modAlpha(colorToolAlt, 0x80));

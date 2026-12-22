@@ -27,7 +27,7 @@ public:
             };
 
             UILabel* kl = new UILabel(frmt("[{}]", SDL_GetScancodeName(key)), xySubtract(b->position, { 0,16 }), 12);
-            kl->color = uint32ToSDLColor(0x60FFFFFF);
+            kl->color.a = 0x60;
             wxsManager.addDrawable(kl);
             actions[key] = b;
         }

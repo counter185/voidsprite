@@ -25,8 +25,15 @@ void ButtonStartScreenSession::render(XY pos)
         squareW, squareW
     };
     
+    static VisualConfigFill fillSessionListBG = VisualConfigFill("window/sessionlist/bg");
+    static VisualConfigFill fillSessionListActiveBG = VisualConfigFill("window/sessionlist/active_bg");
+    static VisualConfigFill fillSessionListFavBG = VisualConfigFill("window/sessionlist/fav_bg");
+    static VisualConfigFill fillSessionListFavActiveBG = VisualConfigFill("window/sessionlist/fav_active_bg");
+
+    static VisualConfigColor linkedIndColor = VisualConfigColor("window/sessionlist/linked_indicator");
+
     if (isLinked) {
-        SDL_SetRenderDrawColor(g_rd, 0x93, 0xD2, 0xFF, isActive ? 255 : 0x60);
+        SDL_SetRenderDrawColor(g_rd, linkedIndColor.r, linkedIndColor.g, linkedIndColor.b, isActive ? 255 : 0x60);
         drawLine({ r.x, r.y }, { r.x,r.y + r.h-2 });
         drawLine({ r.x, r.y }, { r.x + r.w-2,r.y });
         r.x += 2;
@@ -35,12 +42,13 @@ void ButtonStartScreenSession::render(XY pos)
         r.h -= 3;
     }
 
-    SDL_SetRenderDrawColor(g_rd, 255, 255, 255, isActive ? 0x80 : 0x20);
-    if (g_currentWindow->favScreen != NULL && correspondingScreen == g_currentWindow->indexOfScreen(g_currentWindow->favScreen)) {
-        SDL_SetRenderDrawColor(g_rd, 0, 255, 0, isActive ? 0x80 : 0x20);
+    bool isFavScreen = g_currentWindow->favScreen != NULL && correspondingScreen == g_currentWindow->indexOfScreen(g_currentWindow->favScreen);
 
-    }
-    SDL_RenderFillRect(g_rd, &r);
+    Fill& thisButtonFill =
+        isFavScreen ? (isActive ? fillSessionListFavActiveBG : fillSessionListFavBG)
+        : (isActive ? fillSessionListActiveBG : fillSessionListBG);
+
+    thisButtonFill.fill(r);
 
     renderAnimations(pos);
     renderTooltip(pos);
