@@ -2334,6 +2334,7 @@ void g_setupIO() {
     g_paletteImporters.push_back(PaletteImporter::paletteImporter("GIMP GPL palette", ".gpl", &readPltGIMPGPL,
         magicVerify(0, "GIMP Palette")));
     g_paletteImporters.push_back(PaletteImporter::paletteImporter("Pixel Studio palette", ".palette", &readPltPixelStudioPALETTE));
+    g_paletteImporters.push_back(PaletteImporter::paletteImporter("KDE color scheme", ".colors", &readPltKDEColorScheme));
     g_paletteImporters.push_back(PaletteImporter::paletteImporter("PNG palette", ".png", &readPltPNG, NULL, exPNGPLT));
 
 

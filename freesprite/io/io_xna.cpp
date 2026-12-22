@@ -80,7 +80,9 @@ Layer* readXNB(PlatformNativePathString path, uint64_t seek)
             Layer* l = Layer::tryAllocLayer(texHeader.w, texHeader.h);
             if (l != NULL) {
                 u32* ppx = l->pixels32();
-                switch (texHeader.surfaceFormat-1) {
+                //this was originally texHeader.surfaceFormat-1 but for other games i've tested the -1 is wrong.
+                //weird
+                switch (texHeader.surfaceFormat) {
                     case XNATexture_Color:  //RRGGBBAA
                         l->name = "XNA Color Layer";
                         for (u64 i = 0; i < (u64)texHeader.w * texHeader.h; i++) {
@@ -108,7 +110,10 @@ Layer* readXNB(PlatformNativePathString path, uint64_t seek)
             return l;
         }
         else {
-			logerr("[XNB] Not a Texture2D");
+			logerr("[XNB] Not a Texture2D:");
+            for (auto& a : typeReaders) {
+                logerr(frmt("       - {}", a));
+            }
         }
 
     }

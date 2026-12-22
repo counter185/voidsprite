@@ -258,8 +258,11 @@ void UITextField::renderTextField(XY at)
     }
 
     if (hovered) {
-        renderGradient(drawrect, 0x08FFFFFF, 0x08FFFFFF, 0x20D3F4FF, 0x20D3F4FF);
-        SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x70);
+        static VisualConfigFill hoverHighlight = VisualConfigFill("ui/textfield/hover_highlight");
+        static VisualConfigColor hoverHighlightBorder = VisualConfigColor("ui/textfield/hover_highlight_border");
+
+        hoverHighlight.fill(drawrect);
+        SDL_SetRenderDrawColor(g_rd, hoverHighlightBorder.r, hoverHighlightBorder.g, hoverHighlightBorder.b, hoverHighlightBorder.a);
         SDL_RenderDrawRect(g_rd, &drawrect);
 
         if (!tooltip.empty() && hoverTimer.percentElapsedTime(1000) == 1.0f) {

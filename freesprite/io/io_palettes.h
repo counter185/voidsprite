@@ -8,5 +8,6 @@ IPalette* readPltJASCPAL(PlatformNativePathString name);
 IPalette* readPltGIMPGPL(PlatformNativePathString name);
 IPalette* readPltHEX(PlatformNativePathString name);
 IPalette* readPltPDNTXT(PlatformNativePathString name);
+IPalette* readPltKDEColorScheme(PlatformNativePathString name);
 
 bool writePltHEX(PlatformNativePathString path, IPalette* palette);

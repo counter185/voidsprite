@@ -127,6 +127,9 @@ void UIButton::handleInput(SDL_Event evt, XY gPosOffset)
 
 void UIButton::renderAnimations(XY pos)
 {
+    static VisualConfigFill hoverHighlight = VisualConfigFill("ui/button/hover_highlight");
+    static VisualConfigColor hoverHighlightBorder = VisualConfigColor("ui/button/hover_highlight_border");
+
     SDL_Rect drawrect = { pos.x, pos.y, wxWidth, wxHeight };
 
     if (lastClick.started) {
@@ -141,8 +144,8 @@ void UIButton::renderAnimations(XY pos)
     }
 
     if (hovered || touchHoldingDown) {
-        renderGradient(drawrect, 0x10FFFFFF, 0x10FFFFFF, 0x40D3F4FF, 0x40D3F4FF);
-        SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x70);
+        hoverHighlight.fill(drawrect);
+        SDL_SetRenderDrawColor(g_rd, hoverHighlightBorder.r, hoverHighlightBorder.g, hoverHighlightBorder.b, hoverHighlightBorder.a);
         SDL_RenderDrawRect(g_rd, &drawrect);
     }
 

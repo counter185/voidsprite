@@ -1,5 +1,6 @@
 #include "io_base.h"
 #include "io_palettes.h"
+#include "../FileIO.h"
 
 IPalette* readPltJASCPAL(PlatformNativePathString name)
 {
@@ -131,6 +132,46 @@ IPalette* readPltPDNTXT(PlatformNativePathString name)
         }
         f.close();
         return (ret.size() > 0) ? new ImportedPalette("", ret) : NULL;
+    }
+    return NULL;
+}
+
+u32 ParseKDEColorString(std::string k) {
+    try {
+        auto s = splitString(k, ',');
+        return PackRGBAtoARGB(
+            std::stoul(s[0]),
+            std::stoul(s[1]),
+            std::stoul(s[2]),
+            255
+        );
+    }
+    catch (std::exception&) {
+        return 0xFF000000;
+    }
+}
+
+//idea: move this and some other io to io/io_linux.h&cpp?
+IPalette* readPltKDEColorScheme(PlatformNativePathString name)
+{
+    auto s = parseINIWithSections(name);
+    if (s.size() > 0) {
+        PaletteRows p{};
+        for (auto& [sectionName, sectionVals] : s) {
+            PaletteRow pr{};
+            pr.name = sectionName;
+            for (auto& [colorName, colorVal] : sectionVals) {
+
+                std::regex colorParse("[0-9]+,[0-9]+,[0-9]+");
+                if (std::regex_match(colorVal, colorParse)) {
+                    pr.colors.push_back(NamedColor{ frmt("{}/{}", sectionName, colorName), ParseKDEColorString(colorVal) });
+                }
+            }
+            p.push_back(pr);
+        }
+        ImportedPalette* newPalette = new ImportedPalette(s["General"]["Name"], p);
+        newPalette->description = s["General"]["Description"];
+        return newPalette;
     }
     return NULL;
 }
