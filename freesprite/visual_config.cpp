@@ -39,6 +39,7 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"general/bottombar", Fill::Solid(0xB0000000).serialize()},
     {"general/otherscreen_bg", Fill::Gradient(0xFF000000,0xFF000000,0xFF000000,0xFF202020).serialize()},
     {"general/otherscreen_bg_lines", "FFFFFFFF"},
+    {"general/otherscreen/foreground", "FFFFFFFF"},
     {"tooltips/fill", Fill::Gradient(0xFF000000, 0xFF000000, 0xD0000000, 0xD0000000).serialize()},
     {"launchpad/bg_anim_allowed", "1"},
     {"launchpad/bg", Fill::Gradient(0xFF000000,0xFF000000,0xFF000000,0xFF202020).serialize()},
@@ -58,6 +59,7 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"maineditor/bg_alt", Fill::Gradient(0xFFDFDFDF,0xFFDFDFDF,0xFFDFDFDF,0xFF808080).serialize()},
     {"maineditor/comments/fill", Fill::Gradient(0xA0000000, 0xA0000000, 0x70000000, 0x70000000).serialize()},
     {"maineditor/colorpicker/bg_autocolor", "1"},
+    {"maineditor/colorpicker/scrollpanel/bg", Fill::Solid(0x40000000).serialize()},
     {"maineditor/colorpicker/eraser_bg", Fill::Gradient(0x80000000, 0x80000000, 0x80707070, 0x80000000).serialize()},
     {"maineditor/colorpicker/eraser_active_bg", Fill::Gradient(0x80707070, 0x80000000, 0x80FFFFFF, 0x80707070).serialize()},
     {"maineditor/colorpicker/color_red", "FFFF3232"},
@@ -178,6 +180,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["navbar/bg_unfocused"] = Fill::Solid(modAlpha(backgroundDeep, 0x90)).serialize();
     r["navbar/bg_focused"] = Fill::Solid(modAlpha(backgroundDeep, 0xA0)).serialize();
     r["ui/scrollpanel/bg"] = Fill::Solid(backgroundDeep).serialize();
+    r["maineditor/colorpicker/scrollpanel/bg"] = Fill::Solid(modAlpha(backgroundDeep, 0x40)).serialize();
     r["actionbar/bg"] = Fill::Solid(modAlpha(backgroundDeep, 0x80)).serialize();
     r["ui/button/bg"] = Fill::Solid(backgroundDeep).serialize();
     r["ui/dropdown/bg"] = Fill::Solid(backgroundDeep).serialize();
@@ -242,6 +245,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["ui/slider/border_focused"] = frmt("{:08X}", modAlpha(foreground, 0x80));
     r["ui/slider/border_unfocused"] = frmt("{:08X}", modAlpha(foreground, 0x30));
     r["general/otherscreen_bg_lines"] = frmt("{:08X}", foreground);
+    r["general/otherscreen/foreground"] = frmt("{:08X}", foreground);
     r["actionbar/separator"] = frmt("{:08X}", modAlpha(foreground, 0x40));
     r["ui/slider/ind_body"] = frmt("{:08X}", foreground);
     r["window/sessionlist/bg"] = Fill::Solid(modAlpha(foreground, 0x20)).serialize();

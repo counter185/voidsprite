@@ -168,7 +168,7 @@ UIColorPicker::UIColorPicker()
         colorModelsPanel->position = XY{ 0, 5 };
         colorModelsPanel->scrollHorizontally = false;
         colorModelsPanel->scrollVertically = true;
-        colorModelsPanel->bgColor = Fill::Solid(0x40000000);
+        colorModelsPanel->bgColor = visualConfigFill("maineditor/colorpicker/scrollpanel/bg");
         colorModelsPanel->wxWidth = 370;
         colorModelsPanel->wxHeight = 250;
         colorTabs->tabs[2].add(colorModelsPanel);
@@ -233,7 +233,7 @@ UIColorPicker::UIColorPicker()
         //| Palettes tab
         palettePanel = new ScrollingPanel();
         palettePanel->position = XY{ 0,5 };
-        palettePanel->bgColor = Fill::Solid(0x40000000);
+        palettePanel->bgColor = visualConfigFill("maineditor/colorpicker/scrollpanel/bg");
         palettePanel->scrollHorizontally = false;
         palettePanel->scrollVertically = true;
         palettePanel->wxWidth = 370;

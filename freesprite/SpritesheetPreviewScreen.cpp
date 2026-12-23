@@ -85,6 +85,8 @@ void SpritesheetPreviewScreen::render()
 
     BaseScreen::render();
 
+    static VisualConfigColor labelColor = VisualConfigColor("ui/label/color");
+
     //sprite timeline
     XY spriteListOrigin = xyAdd(spriteView->position, spriteView->scrollOffset);
 
@@ -105,11 +107,11 @@ void SpritesheetPreviewScreen::render()
         }
     }
     else {
-        g_fnt->RenderString("Click on sprites to add them to the timeline...", 20, spriteView->position.y + 60);
+        g_fnt->RenderString("Click on sprites to add them to the timeline...", 20, spriteView->position.y + 60, labelColor);
     }
 
     static std::string tlTimeline = TL("vsp.spritesheetpreview.timeline");
-    g_fnt->RenderString(tlTimeline, 2, spriteView->position.y + 2);
+    g_fnt->RenderString(tlTimeline, 2, spriteView->position.y + 2, labelColor);
 
 }
 
@@ -125,12 +127,14 @@ void SpritesheetPreviewScreen::RenderCanvas()
         }
     }
 
+    static VisualConfigColor fg = VisualConfigColor("general/otherscreen/foreground");
+
     // lines between tiles
-    SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x30);
+    SDL_SetRenderDrawColor(g_rd, fg.r, fg.g, fg.b, 0x30);
     canvas.drawTileGrid(caller->ssne.tileDimensions);
 
     //canvas border
-    canvas.drawCanvasOutline(5, SDL_Color{ 255,255,255,0x80 });
+    canvas.drawCanvasOutline(5, SDL_Color{ fg.r, fg.g, fg.b,0x80 });
 
     XY tileSize = caller->ssne.tileDimensions;
 
@@ -144,11 +148,11 @@ void SpritesheetPreviewScreen::RenderCanvas()
             SDL_SetRenderDrawColor(g_rd, 0, 255, 0, 0xa0);
         }
         else {
-            SDL_SetRenderDrawColor(g_rd, 255, 255, 255, 0xa0);
+            SDL_SetRenderDrawColor(g_rd, fg.r, fg.g, fg.b, 0xa0);
         }
         SDL_RenderDrawRect(g_rd, &spriteArea);
         u64 key = encodeXY(sprite);
-        g_fnt->RenderString(std::to_string(i++), spriteArea.x, spriteArea.y + (25 * drawnRects[key]++), SDL_Color{ 255,255,255,0xa0 });
+        g_fnt->RenderString(std::to_string(i++), spriteArea.x, spriteArea.y + (25 * drawnRects[key]++), SDL_Color{ fg.r, fg.g, fg.b,0xa0 });
     }
 }
 
@@ -303,6 +307,7 @@ void SpritesheetPreviewScreen::genTimelineButtons()
     spriteView->subWidgets.applyScalingToAll(g_config.uiScale);
 }
 
+//please get rid of this some day it's horrors
 void SpritesheetPreviewScreen::addTimelineButton()
 {
     int newIndex = spriteView->subWidgets.drawablesList.size() / N_BUTTONS_ADDED_TO_TIMELINE;

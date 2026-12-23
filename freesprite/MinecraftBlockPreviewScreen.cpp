@@ -66,11 +66,13 @@ void MinecraftBlockPreviewScreen::render()
 
     drawBottomBar();
 
+    static VisualConfigColor textColor = VisualConfigColor("ui/label/color");
+
     g_fnt->RenderString(frmt("Select the tile to use for: {}", 
         choosingSide == 0 ? "top side"
         : choosingSide == 1 ? "left side"
         : "right side"),
-        2, g_windowH - 28, SDL_Color{ 255,255,255,0xa0 });
+        2, g_windowH - 28, SDL_Color{ textColor.r, textColor.g, textColor.b,0xa0 });
 
     BaseScreen::render();
 }
@@ -78,6 +80,8 @@ void MinecraftBlockPreviewScreen::render()
 void MinecraftBlockPreviewScreen::RenderCanvas()
 {
     drawBackground();
+
+    static VisualConfigColor fg = VisualConfigColor("general/otherscreen/foreground");
 
     canvas.dimensions = caller->canvas.dimensions;
     SDL_Rect canvasRenderRect = canvas.getCanvasOnScreenRect();// { canvasDrawOrigin.x, canvasDrawOrigin.y, caller->canvas.dimensions.x* canvasZoom, caller->canvas.dimensions.y* canvasZoom };
@@ -89,11 +93,11 @@ void MinecraftBlockPreviewScreen::RenderCanvas()
     }
 
     // lines between tiles
-    SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x30);
+    SDL_SetRenderDrawColor(g_rd, fg.r, fg.g, fg.b, 0x30);
     canvas.drawTileGrid(caller->ssne.tileDimensions);
 
     //canvas border
-    canvas.drawCanvasOutline(5, SDL_Color{ 255,255,255,0x80 });
+    canvas.drawCanvasOutline(5, SDL_Color{ fg.r, fg.g, fg.b,0x80 });
 
     XY tiles[] = { tileTop, tileSideLeft, tileSideRight };
     SDL_Color tileColors[] = {
