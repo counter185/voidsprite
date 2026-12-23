@@ -41,7 +41,9 @@ void UIButton::render(XY pos)
     renderText(pos);
 
     if (focused) {
-        SDL_SetRenderDrawColor(g_rd, 255, 255, 255, 0x60);
+        static VisualConfigColor hoverHighlightBorder = VisualConfigColor("ui/button/hover_highlight_border");
+
+        SDL_SetRenderDrawColor(g_rd, hoverHighlightBorder.r, hoverHighlightBorder.g, hoverHighlightBorder.b, 0x60);
         double focusProgress = XM1PW3P1(focusTimer.percentElapsedTime(300));
         XY centerPoint = { drawrect.x + drawrect.w / 2, drawrect.y + drawrect.h / 2 };
         drawLine(p1, xyAdd(p1, { drawrect.w/2, 0 }), focusProgress);
@@ -183,12 +185,11 @@ void UIButton::renderText(XY pos)
 {
     SDL_Color textColor = focused ? colorTextFocused : colorTextUnfocused;
 
-    int textX = pos.x + 5;
+    int textX = pos.x + UISCALED(5);
     if (icon != NULL) {
         SDL_Texture* icn = icon->get(g_rd);
-        static VisualConfigColor iconColorMod = VisualConfigColor("general/icon_color_mod");
         SDL_SetTextureColorMod(icn, iconColorMod.r, iconColorMod.g, iconColorMod.b);
-        SDL_SetTextureAlphaMod(icn, 0xff);
+        SDL_SetTextureAlphaMod(icn, iconColorMod.a);
         float iconW = 0, iconH = 0;
         SDL_GetTextureSize(icn, &iconW, &iconH);
         XY vpSize = { (fullWidthIcon ? wxWidth : wxHeight) - 2, wxHeight - 2 };

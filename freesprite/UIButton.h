@@ -25,6 +25,7 @@ public:
     SDL_Color colorTextFocused = visualConfigColor("ui/button/text_focused");
     SDL_Color colorTextUnfocused = visualConfigColor("ui/button/text_unfocused");
     SDL_Color colorBorder = visualConfigColor("ui/button/border");
+    SDL_Color iconColorMod = visualConfigColor("general/icon_color_mod");
 
     Timer64 lastClick;
 

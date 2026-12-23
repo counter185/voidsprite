@@ -996,21 +996,9 @@ int main(int argc, char** argv)
         g_iconCompactToolPicker = ReldTexFromAsset("icon_compact_toolpicker.png");
         g_iconCompactLayerPicker = ReldTexFromAsset("icon_compact_layerpicker.png");
         g_iconCompactFramePicker = ReldTexFromAsset("icon_compact_framepicker.png");
-        g_iconFilePickerLink = new ReldTex([](SDL_Renderer* rd) {
-            auto r = IMGLoadAssetToTexture("icon_filepicker_link.png", rd); 
-            SDL_SetTextureColorMod(r, 0xC3, 0xDB, 0xFF);
-            return r;
-        });
-        g_iconFilePickerDirectory = new ReldTex([](SDL_Renderer* rd) { 
-            auto r = IMGLoadAssetToTexture("icon_filepicker_directory.png", rd); 
-            SDL_SetTextureColorMod(r, 0xFF, 0xFC, 0x7B);
-            return r;
-        });
-        g_iconFilePickerFile = new ReldTex([](SDL_Renderer* rd) { 
-            auto r = IMGLoadAssetToTexture("icon_filepicker_file.png", rd); 
-            SDL_SetTextureColorMod(r, 0x80, 0x80, 0x80);
-            return r;
-        });
+        g_iconFilePickerLink = ReldTexFromAsset("icon_filepicker_link.png");
+        g_iconFilePickerDirectory = ReldTexFromAsset("icon_filepicker_directory.png");
+        g_iconFilePickerFile = ReldTexFromAsset("icon_filepicker_file.png");
         g_iconFilePickerSupportedFile = new ReldTex([](SDL_Renderer* rd) { return IMGLoadAssetToTexture("icon_filepicker_supportedfile.png", rd); } );
 
         g_iconNotifTheCreature = new ReldTex([](SDL_Renderer* rd) { 

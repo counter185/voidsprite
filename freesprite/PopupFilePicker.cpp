@@ -16,14 +16,14 @@ PopupFilePicker::PopupFilePicker(FilePickerMode m, std::string title, std::vecto
     driveList->position = { 3, 65 };
     driveList->wxWidth = 200;
     driveList->wxHeight = wxHeight - 180;
-    driveList->bgColor = Fill::Gradient(0xFF101010, 0xFF101010, 0xFF101010, 0xFF202020);
+    driveList->bgColor = visualConfigFill("popup/filepicker/panel_bg");
     wxsManager.addDrawable(driveList);
 
     fileList = new ScrollingPanel();
     fileList->position = { 10 + driveList->wxWidth, 65 };
     fileList->wxWidth = wxWidth - 20 - driveList->wxWidth;
     fileList->wxHeight = wxHeight - 180;
-    fileList->bgColor = Fill::Gradient(0xFF101010, 0xFF101010, 0xFF101010, 0xFF202020);
+    fileList->bgColor = visualConfigFill("popup/filepicker/panel_bg");
     wxsManager.addDrawable(fileList);
 
     currentDirField = new UITextField("--file path");
@@ -380,6 +380,7 @@ UIButton* PopupFilePicker::createFileButton(FilePickerFileEntry fileEntry)
         : g_iconFilePickerFile;
 
     btn->colorTextFocused = btn->colorTextUnfocused = primaryColor;
+    btn->iconColorMod = primaryColor;
             
     u32 fillBGPrimary = alphaBlend(0xD0000000, modAlpha(primaryColorU32, 0x30));
     btn->fill = Fill::Gradient(fillBGPrimary, 0xD0000000, fillBGPrimary, 0xD0000000);

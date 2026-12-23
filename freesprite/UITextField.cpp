@@ -237,8 +237,10 @@ void UITextField::renderTextField(XY at)
     SDL_RenderDrawRect(g_rd, &drawrect);
 
     if (focused) {
+        static VisualConfigColor focusHighlight = VisualConfigColor("ui/textfield/focushighlight");
+
         double lineAnimPercent = XM1PW3P1(focusTimer.percentElapsedTime(500));
-        SDL_SetRenderDrawColor(g_rd, 0xff, 0xff, 0xff, 0x80);
+        SDL_SetRenderDrawColor(g_rd, focusHighlight.r, focusHighlight.g, focusHighlight.b, focusHighlight.a);
         drawLine(XY{ drawrect.x, drawrect.y }, XY{ drawrect.x + drawrect.w, drawrect.y }, lineAnimPercent);
         drawLine(XY{ drawrect.x, drawrect.y }, XY{ drawrect.x, drawrect.y + drawrect.h }, lineAnimPercent);
         drawLine(XY{ drawrect.x + drawrect.w, drawrect.y + drawrect.h }, XY{ drawrect.x, drawrect.y + drawrect.h }, lineAnimPercent);

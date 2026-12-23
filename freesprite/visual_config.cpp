@@ -87,6 +87,7 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"popup/filepicker/file_matching_color", "FFFFFFFF"},
     {"popup/filepicker/file_nonmatching_color", "FF808080"},
     {"popup/filepicker/symlink_color", "FFC3DBFF"},
+    {"popup/filepicker/panel_bg", Fill::Gradient(0xFF000000, 0xFF000000, 0xFF101010, 0xFF101010).serialize()},
     {"popup/chooseformat/favourite_bg", Fill::Gradient(0xD02D2C19, 0xD0000000, 0xD02D2C19, 0xD0000000).serialize()},
     {"popup/chooseformat/favourite_text", "FFFFF38A"},
     {"popup/chooseformat/highlight_bg", Fill::Gradient(0xD0192D2C, 0xD0000000, 0xD0192D2C, 0xD0000000).serialize()},
@@ -124,6 +125,7 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"ui/textfield/text", "FFFFFFFF"},
     {"ui/textfield/hover_highlight", Fill::Gradient(0x10FFFFFF, 0x10FFFFFF, 0x40FFFFFF, 0x40FFFFFF).serialize()},
     {"ui/textfield/hover_highlight_border", "70FFFFFF"},
+    {"ui/textfield/focushighlight", "80FFFFFF"},
     {"ui/dropdown/bg", Fill::Solid(0xD0000000).serialize()},
     {"ui/dropdown/bg_highlight", Fill::Gradient(0x10FFFFFF, 0x00FFFFFF, 0x10FFFFFF, 0x00FFFFFF).serialize()},
     {"ui/dropdown/text", "D0FFFFFF"},
@@ -257,6 +259,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     //active color
     r["ui/panel/focusborder"] = frmt("{:08X}", colorActive);
     r["ui/button/focushighlight"] = frmt("{:08X}", modAlpha(colorActive, 0x40));
+    r["ui/textfield/focushighlight"] = frmt("{:08X}", modAlpha(colorActive, 0x80));
     r["ui/button/hover_highlight_border"] = frmt("{:08X}", modAlpha(colorActive, 0x70));
     r["ui/button/hover_highlight"] = Fill::Gradient(
         modAlpha(colorActive, 0x10), 
@@ -382,6 +385,12 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
             modAlpha(backgroundDeep, 0x80),
             modAlpha(colorActive, 0x80),
             modAlpha(alphaBlend(backgroundDeep, modAlpha(colorActive, 0x70)), 0x80)).serialize();
+
+        r["popup/filepicker/panel_bg"] = Fill::Gradient(
+            backgroundDeep, 
+            backgroundDeep, 
+            alphaBlend(backgroundDeep, modAlpha(foreground, 0x10)), 
+            alphaBlend(backgroundDeep, modAlpha(foreground, 0x10))).serialize();
     }
     else {
         r["ui/tabs/bg_focused"] = Fill::Solid(background).serialize();
@@ -405,6 +414,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
         r["maineditor/brushpicker/tool_withrightclick_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xD0)).serialize();
         r["maineditor/colorpicker/eraser_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0x80)).serialize();
         r["maineditor/colorpicker/eraser_active_bg"] = Fill::Solid(modAlpha(colorActive, 0x80)).serialize();
+        r["popup/filepicker/panel_bg"] = backgroundDeep;
     }
 
     return r;
