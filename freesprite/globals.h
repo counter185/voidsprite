@@ -268,6 +268,7 @@ class UIDropdown;
 class UIColorPicker;
 class UIHueWheel;
 class Panel;
+class UIJoystick;
 class UIStackPanel;
 class DraggablePanel;
 class ScrollingPanel;

@@ -574,6 +574,7 @@
     <ClCompile Include="UIDropdown.cpp" />
     <ClCompile Include="UIHueSlider.cpp" />
     <ClCompile Include="UIHueWheel.cpp" />
+    <ClCompile Include="UIJoystick.cpp" />
     <ClCompile Include="UILabel.cpp" />
     <ClCompile Include="UILayerButton.cpp" />
     <ClCompile Include="UISlider.cpp" />
@@ -828,6 +829,7 @@
     <ClInclude Include="UIDropdown.h" />
     <ClInclude Include="UIHueSlider.h" />
     <ClInclude Include="UIHueWheel.h" />
+    <ClInclude Include="UIJoystick.h" />
     <ClInclude Include="UILabel.h" />
     <ClInclude Include="UILayerButton.h" />
     <ClInclude Include="UISlider.h" />

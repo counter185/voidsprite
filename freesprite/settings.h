@@ -62,6 +62,7 @@ public:
     bool editorAlwaysOpenTouchPanel = false;
     double uiScale = 1.0;
     bool simpleMode = false;
+    bool useJoystick = false;
 
     std::vector<std::string> lastOpenFiles;
     std::vector<std::string> favExportFormats;

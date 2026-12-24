@@ -15,6 +15,7 @@
 #include "MinecraftSkinPreviewScreen.h"
 #include "UndoStack.h"
 #include "EditorFramePicker.h"
+#include "UIJoystick.h"
 #include "layer_conversions.h"
 #include "actions/actions.h"
 
@@ -582,6 +583,11 @@ void MainEditorPalettized::setUpWidgets()
             }
         }
         mainEditorKeyActions[SDL_SCANCODE_A] = makeNavbarSection("Actions", actions);
+    }
+
+    if (g_config.useJoystick) {
+        joystick = new UIJoystick();
+        wxsManager.addDrawable(joystick);
     }
 
     colorPicker = new PalettizedEditorColorPicker(this);

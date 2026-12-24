@@ -15,6 +15,8 @@ std::unordered_map<std::string, const char*> defaultThemes = {
     "{\"simple\":{\"bg2\":\"02030B\",\"bg\":\"03031C\",\"fg\":\"80C2FF\",\"color_toolalt\":\"0003B8\",\"color_active\":\"7F00FF\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"cntrpl\",\"description\":\"\",\"name\":\"Nightfall -midnight-\",\"ver\":\"1\"}}"},
     {"light",
     "{\"simple\":{\"bg2\":\"FFA0A0A0\",\"bg\":\"FFE0E0E0\",\"fg\":\"FF202020\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"cntrpl\",\"description\":\"Light mode theme\",\"name\":\"Light [BETA]\",\"ver\":\"1\"}}"},
+    {"white",
+    "{\"simple\":{\"bg2\":\"DFDFDF\",\"bg\":\"DFDFDF\",\"fg\":\"000000\",\"gen_gradients\":true},\"meta\":{\"author\":\"buj\",\"description\":\"" UTF8_EMPTY_DIAMOND "voidsprite's default visual configuration but white\",\"name\":\"void" UTF8_DIAMOND "sprite white\",\"ver\":\"1\"},\"maineditor\":{\"bg\":\"fill:gradient:FFDFDFDF/FFDFDFDF/FFDFDFDF/FF808080\",\"bg_alt\":\"fill:gradient:FF8F8F8F/FF8F8F8F/FF8F8F8F/FF404040\",\"bg_anim_allowed\":\"1\",\"brushpicker\":{\"tool_bg\":\"fill:gradient:FFDFDFDF/FFDFDFDF/FFDFDFDF/FF808080\",\"tool_withrightclick_bg\":\"fill:gradient:FFDFDFDF/FFDFDFDF/FFDFDFDF/FFDAAFFA\",\"tool_selected_withrightclick_bg\":\"fill:gradient:FF808080/FFA0A0AA/FFA0A0AA/FFDAAFFA\"},\"colorpicker\":{\"bg_autocolor\":\"0\",\"color_red\":\"FFBD3456\",\"color_green\":\"FF12AF23\",\"color_blue\":\"FF3456BD\"}},\"general\":{\"bottombar\":\"fill:gradient:FFDFDFDF/FFDFDFDF/FFDFDFDF/FF808080\"},\"launchpad\":{\"bg\":\"fill:gradient:FFDFDFDF/FFDFDFDF/FFDFDFDF/FF808080\",\"last_open_files\":{\"not_found\":\"FFBD3456\"},\"effects_color\":\"FF000000\",\"hours_color\":\"FF000000\",\"minutes_color\":\"FF000000\",\"seconds_color\":\"FF000000\",\"stars_color\":\"FFFDFFAB\"},\"popup\":{\"bg\":\"fill:solid:D0FFFFFF\",\"chooseformat\":{\"favourite_bg\":\"fill:gradient:FFDADA00/00DADA00/FFDADA00/00DADA00\",\"favourite_text\":\"FF000000\",\"highlight_bg\":\"fill:gradient:FF00DADA/0000DADA/FF00DADA/0000DADA\",\"highlight_text\":\"FF000000\"}},\"navbar\":{\"action_bg\":\"fill:solid:FFDADADA\",\"bg_focused\":\"00000000\",\"bg_unfocused\":\"00000000\",\"button\":{\"bg\":\"fill:solid:00FFFFFF\"}},\"notification\":{\"bg\":\"DEDADADA\"},\"ui\":{\"slider\":{\"bg\":\"fill:solid:00000000\",\"ind_shadow\":\"00000000\"},\"tabs\":{\"bg_focused\":\"fill:solid:FFEAEAEA\",\"bg_unfocused\":\"fill:gradient:FFCFCFCF/FFCFCFCF/FFCFCFCF/FF808080\"},\"scrollpanel\":{\"bg\":\"fill:solid:00000000\"}},\"window\":{\"sessionlist\":{\"bg\":\"fill:gradient:FFA0A0A0/FFA0A0A0/FF909090/FF909090\",\"active_bg\":\"fill:gradient:FFEAEAEA/FFDEDEDE/FFDEDEDE/FFDADADA\"}}}"},
     {"malachite",
     "{\"simple\":{\"bg2\":\"FF0F1010\",\"bg\":\"FF18191C\",\"fg\":\"FF00FFB0\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"VerbenaIDK\",\"description\":\"Copper compounds are pretty c:\",\"name\":\"Malachite\",\"ver\":\"1.1\"}}"},
     {"radon",
@@ -82,6 +84,8 @@ std::unordered_map<std::string, std::string> defaultVisualConfig = {
     {"maineditor/framepicker/playpause_button/playing", Fill::Gradient(0xA0909090, 0xA0000000, 0xA0909090, 0xA0000000).serialize()},
     {"maineditor/framepicker/active_frame_fill", Fill::Gradient(0x80FFFFFF, 0x80FFFFFF, 0x20FFFFFF, 0x20FFFFFF).serialize()},
     {"maineditor/framepicker/traced_frame_fill", Fill::Gradient(0x80808080, 0x80808080, 0x20000000, 0x20000000).serialize()},
+    {"maineditor/joystick/border", "3CFFFFFF"},
+    {"maineditor/joystick/active_bg", Fill::Solid(0xA0000000).serialize()},
     {"popup/bg", Fill::Solid(0xD0000000).serialize()},
     {"popup/filepicker/directory_color", "FFFFFC7B"},
     {"popup/filepicker/file_matching_color", "FFFFFFFF"},
@@ -208,6 +212,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
         modAlpha(backgroundDeep, 0x00),
         modAlpha(backgroundDeep, 0xFF),
         modAlpha(backgroundDeep, 0x00)).serialize();
+    r["maineditor/joystick/active_bg"] = Fill::Solid(modAlpha(backgroundDeep, 0xA0)).serialize();
 
     //background
     r["ui/panel/bg_unfocused_blurbehind"] = Fill::Solid(modAlpha(background, 0x90)).serialize();
@@ -252,6 +257,7 @@ std::unordered_map<std::string, std::string> setupVisualConfigFromSimpleValues(n
     r["ui/slider/ind_body"] = frmt("{:08X}", foreground);
     r["window/sessionlist/bg"] = Fill::Solid(modAlpha(foreground, 0x20)).serialize();
     r["window/sessionlist/active_bg"] = Fill::Solid(modAlpha(foreground, 0xFF)).serialize();
+    r["maineditor/joystick/border"] = frmt("{:08X}", modAlpha(foreground, 0x3C));
 
     //alt tool color
     r["maineditor/brushpicker/tool_withrightclick_border"] = frmt("{:08X}", modAlpha(colorToolAlt, 0x80));

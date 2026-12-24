@@ -341,6 +341,7 @@ PopupGlobalConfig::PopupGlobalConfig()
     tabEditorStack->addWidgetNoRecalc(optionCheckbox(TL("vsp.config.opt.huewheel"), TL("vsp.config.opt.huewheel.desc"), &g_config.hueWheelInsteadOfSlider));
     tabEditorStack->addWidgetNoRecalc(optionCheckbox(TL("vsp.config.opt.showgitrepo"), TL("vsp.config.opt.showgitrepo.desc"), &g_config.editorShowGitRepo));
     tabEditorStack->addWidgetNoRecalc(optionCheckbox(TL("vsp.config.opt.alwaysopentouchpanel"), TL("vsp.config.opt.alwaysopentouchpanel.desc"), &g_config.editorAlwaysOpenTouchPanel));
+    tabEditorStack->addWidgetNoRecalc(optionCheckbox(TL("vsp.config.opt.showjoystick"), TL("vsp.config.opt.showjoystick.desc"), &g_config.useJoystick));
 
     UILabel* lbl2 = new UILabel(TL("vsp.config.hint.recoveryautosaves"), {}, 14);
     lbl2->color.a = 0xa0;

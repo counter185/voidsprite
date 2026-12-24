@@ -31,6 +31,7 @@
 #include "EditorFramePicker.h"
 #include "UISlider.h"
 #include "UIDropdown.h"
+#include "UIJoystick.h"
 #include "layer_conversions.h"
 
 #include "TilemapPreviewScreen.h"
@@ -524,7 +525,7 @@ void MainEditor::tick() {
             canvas.panCanvas({
                 (int)(-g_gamepad->gamepadLSX * 10),
                 (int)(-g_gamepad->gamepadLSY * 10)
-                });
+            });
             RecalcMousePixelTargetPoint(g_windowW / 2, g_windowH / 2);
             if (currentBrushMouseDowned) {
                 if (currentBrush != NULL) {
@@ -536,6 +537,13 @@ void MainEditor::tick() {
                 mouseHoldPosition2xP = mousePixelTargetPoint2xP;
             }
             currentBrush->mouseMotion(this, currentBrush->wantDoublePosPrecision() ? mousePixelTargetPoint2xP : mousePixelTargetPoint);
+        }
+        if (joystick != NULL && joystick->enabled) {
+            XYd joystickInput = joystick->getInput();
+            canvas.panCanvas({
+                (int)(joystickInput.x * -10),
+                (int)(joystickInput.y * -10)
+            });
         }
     }
     else {
@@ -1553,6 +1561,11 @@ void MainEditor::setUpWidgets()
 
     int leftX = g_currentWindow->getSafeAreaLeft();
 
+    if (g_config.useJoystick) {
+        joystick = new UIJoystick();
+        wxsManager.addDrawable(joystick);
+    }
+
     colorPicker = new EditorColorPicker(this);
     Panel* colorPickerPanel = colorPicker->getPanel();
     
@@ -1574,7 +1587,7 @@ void MainEditor::setUpWidgets()
         framePicker->enabled = false;
     }
     wxsManager.addDrawable(framePicker);
-    
+
     //this must happen after actionbar init
     setActiveBrush(g_brushes[0]);
     setActiveSinglePattern(g_patterns[0]);
@@ -1648,6 +1661,10 @@ void MainEditor::repositionWidgets()
         refPanel->position = p;
         refPanel->anchor = { 0,0 };
         p = xyAdd(p, { UISCALED_UP(30), UISCALED_UP(30) });
+    }
+
+    if (joystick != NULL) {
+        joystick->position = { leftX + UISCALED(120), g_windowH - UISCALED(150) };
     }
 }
 
@@ -2131,6 +2148,15 @@ std::vector<std::string> MainEditor::dropEverythingYoureDoingAndSave()
         logerr(frmt("failed to crashsave:\n {}", e.what()));
     }
     return {};
+}
+
+void MainEditor::screenResized(XY from, XY to)
+{
+    BaseScreen::screenResized(from, to);
+    if (joystick != NULL && joystick->enabled) {
+        int left = g_currentWindow->getSafeAreaLeft();
+        joystick->position = { left + UISCALED(120), to.y - UISCALED(150) };
+    }
 }
 
 void MainEditor::focusOnColorInputTextBox()

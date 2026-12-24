@@ -248,6 +248,7 @@ class MainEditor : public BaseScreen, public EventCallbackListener {
 protected:
     std::vector<IsolatedFragmentPoint> renderedIsolatedFragmentPoints;
     bool compactEditor = false;
+    UIJoystick* joystick = NULL;
     // std::vector<Layer*> layers;
 
     MainEditor() {}
@@ -401,6 +402,7 @@ public:
     void tick() override;
     void takeInput(SDL_Event evt) override;
     std::vector<std::string> dropEverythingYoureDoingAndSave() override;
+    void screenResized(XY from, XY to) override;
 
     std::string getName() override {
         return TL("vsp.maineditor") 
