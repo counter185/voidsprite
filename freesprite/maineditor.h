@@ -353,7 +353,7 @@ public:
     Panel* toolPropertiesPanel = NULL;
 
     EditorTouchToggle* touchModePanel = NULL;
-    EditorTouchMode touchMode = TOUCHMODE_PAN;
+    EditorTouchMode touchMode = g_config.useJoystick ? TOUCHMODE_LEFTCLICK : TOUCHMODE_PAN;
 
     u64 editTime = 0;
     u64 lastTimestamp = -1;

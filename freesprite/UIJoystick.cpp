@@ -38,13 +38,15 @@ void UIJoystick::handleInput(SDL_Event evt, XY gPosOffset)
 
 	switch (evt.type) {
 		case SDL_EVENT_MOUSE_BUTTON_DOWN:
-			XY mousePos = xySubtract(XY{ (int)(evt.button.x), (int)(evt.button.y) }, gPosOffset);
-			if (pointInBox(mousePos, { 0,0,wxWidth, wxHeight })) {
-				holding = true;
-				XY pixelDiff = xySubtract(mousePos, joystickCenter);
-				input = XYd{ pixelDiff.x / (double)maxPxDistance.x, pixelDiff.y / (double)maxPxDistance.y };
-				input.x = dclamp(-1, input.x, 1);
-				input.y = dclamp(-1, input.y, 1);
+			{
+				XY mousePos = xySubtract(XY{ (int)(evt.button.x), (int)(evt.button.y) }, gPosOffset);
+				if (pointInBox(mousePos, { 0,0,wxWidth, wxHeight })) {
+					holding = true;
+					XY pixelDiff = xySubtract(mousePos, joystickCenter);
+					input = XYd{ pixelDiff.x / (double)maxPxDistance.x, pixelDiff.y / (double)maxPxDistance.y };
+					input.x = dclamp(-1, input.x, 1);
+					input.y = dclamp(-1, input.y, 1);
+				}
 			}
 			break;
 		case SDL_EVENT_MOUSE_MOTION:
