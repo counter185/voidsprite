@@ -40,7 +40,7 @@ void platformPreInit() {
 }
 void platformInit() {}
 void platformPostInit() {
-    if (!SDL_IsDeXMode() && !SDL_IsTablet()) {
+    if (!SDL_IsDeXMode()) {
         SDL_SetWindowFullscreen(g_wd, true);
     }
 }
