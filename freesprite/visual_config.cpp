@@ -28,7 +28,21 @@ std::unordered_map<std::string, const char*> defaultThemes = {
     {"overcast",
     "{\"simple\":{\"bg2\":\"000000\",\"bg\":\"242424\",\"fg\":\"7C7C7C\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"ZLD1\",\"description\":\"dark gray theme\",\"name\":\"Overcast\",\"ver\":\"1\"}}"},
     {"oledblack",
-    "{\"simple\":{\"bg2\":\"000000\",\"bg\":\"000000\",\"fg\":\"E0E0E0\",\"gen_gradients\":false},\"maineditor\":{\"bg_anim_allowed\":\"0\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"cntrpl\",\"description\":\"Full black theme with no gradients for OLED displays\",\"name\":\"OLED Black\",\"ver\":\"1\"}}"}
+    "{\"simple\":{\"bg2\":\"000000\",\"bg\":\"000000\",\"fg\":\"E0E0E0\",\"gen_gradients\":false},\"maineditor\":{\"bg_anim_allowed\":\"0\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"cntrpl\",\"description\":\"Full black theme with no gradients for OLED displays\",\"name\":\"OLED Black\",\"ver\":\"1\"}}"},
+    {"linear",
+    "{\"simple\":{\"bg2\":\"000000\",\"bg\":\"000000\",\"fg\":\"FFFFFF\",\"color_toolalt\":\"0066ff\",\"color_active\":\"FF0066\",\"gen_gradients\":false},\"maineditor\":{\"bg_anim_allowed\":\"0\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"ZLD1\",\"description\":\"a simple theme\",\"name\":\"Linear\",\"ver\":\"1\"}}"},
+    {"mountain",
+    "{\"simple\":{\"bg2\":\"212121\",\"bg\":\"797979\",\"fg\":\"BCBCBC\",\"color_toolalt\":\"D99821\",\"color_active\":\"BCBCBC\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"ZLD1\",\"description\":\"a rocky theme\",\"name\":\"Mountain\",\"ver\":\"1\"}}"},
+    {"ritual",
+    "{\"simple\":{\"bg2\":\"2D2C28\",\"bg\":\"3C3A33\",\"fg\":\"948B7D\",\"color_toolalt\":\"6BE9A5\",\"color_active\":\"E8DAC4\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"0\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"ZLD1\",\"description\":\"a rustic theme\",\"name\":\"Ritual\",\"ver\":\"1\"}}"},
+    {"winter",
+    "{\"simple\":{\"bg2\":\"172124\",\"bg\":\"202F34\",\"fg\":\"BCBCBC\",\"color_toolalt\":\"6767A5\",\"color_active\":\"BCBCBC\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"ZLD1\",\"description\":\"a frigid theme\",\"name\":\"Winter\",\"ver\":\"1\"}}"},
+    {"citrus",
+    "{\"simple\":{\"bg2\":\"3A0B00\",\"bg\":\"AA3000\",\"fg\":\"FF6600\",\"color_toolalt\":\"FFFFFF\",\"color_active\":\"FFD800\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"0\"}},\"meta\":{\"author\":\"ZLD1\",\"description\":\"a citric theme\",\"name\":\"Citrus\",\"ver\":\"1\"}}"},
+    {"leaflet",
+    "{\"simple\":{\"bg2\":\"10150F\",\"bg\":\"263223\",\"fg\":\"DAE9DC\",\"color_toolalt\":\"DAE9DC\",\"color_active\":\"DAE9DC\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"ZLD1\",\"description\":\"a leafy theme\",\"name\":\"Leaflet\",\"ver\":\"1\"}}"},
+    {"osmium",
+    "{\"simple\":{\"fg\":\"e7e7ef\",\"bg\":\"2c2b37\",\"bg2\":\"0e0e14\",\"gen_gradients\":true},\"maineditor\":{\"bg_anim_allowed\":\"1\",\"colorpicker\":{\"bg_autocolor\":\"1\"}},\"meta\":{\"author\":\"ZLD1\",\"description\":\"a metallic theme\",\"name\":\"Osmium\",\"ver\":\"1\"}}"}
 };
 
 std::unordered_map<std::string, std::string> defaultVisualConfig = {
