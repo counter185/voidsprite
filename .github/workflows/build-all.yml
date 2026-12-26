@@ -127,7 +127,7 @@ jobs:
         
   build-mac-x64:
     if: ${{ inputs.common-only == false }}
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     steps:
     - uses: actions/checkout@v6
       with:
