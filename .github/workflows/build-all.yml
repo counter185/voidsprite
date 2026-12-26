@@ -132,10 +132,8 @@ jobs:
     - uses: actions/checkout@v6
       with:
         submodules: recursive
-    - name: install clang
-      run: brew install llvm nasm
-    - name: install pkgconfig and cmake
-      run: brew install pkgconfig
+    - name: install nasm
+      run: brew install nasm
     - name: run build
       run: chmod +x ./mac_build.sh && chmod +x ./mac_make_app.sh && CC=clang CXX=clang++ ./mac_build.sh
     - name: workaround gh actions artifact file permissions
