@@ -175,7 +175,7 @@ jobs:
           voidsprite.app.tar
   
   mac-merge-into-universal:
-    runs-on: macos-15
+    runs-on: macos-latest
 
     needs: [build-mac-x64, build-mac-arm64]
     steps:
