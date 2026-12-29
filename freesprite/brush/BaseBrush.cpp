@@ -115,6 +115,7 @@ void g_loadBrushes()
     g_brushes.push_back(new BrushReplaceColor());
     g_brushes.push_back(new ToolColorPicker());
     g_brushes.push_back(new ToolRectIsolate());
+    g_brushes.push_back(new ToolLassoIsolate());
     g_brushes.push_back(new ToolRectClone());
     g_brushes.push_back(new ToolRectMove());
     g_brushes.push_back(new ToolRectSwap());

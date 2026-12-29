@@ -548,6 +548,7 @@ void MainEditor::tick() {
     }
     else {
         currentBrushMouseDowned = false;
+        penPressure = 0;
     }
 
     canvas.lockToScreenBounds();

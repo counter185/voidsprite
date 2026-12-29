@@ -16,7 +16,10 @@ void ToolRectIsolate::clickRelease(MainEditor* editor, XY pos) {
     if (heldDown) {
         heldDown = false;
         //double click to wand select
-        if (xyEqual(startPos, lastMousePos) && clickTimer.started && clickTimer.elapsedTime() < BRUSH_DOUBLE_CLICK_TIME) {
+        if (xyEqual(startPos, lastMousePos) 
+            && xyEqual(startPos, releasePos)
+            && clickTimer.started 
+            && clickTimer.elapsedTime() < BRUSH_DOUBLE_CLICK_TIME) {
             if (!g_ctrlModifier && !editor->eraserMode) {
                 editor->isolatedFragment.clear();
             }
@@ -61,7 +64,10 @@ void ToolRectIsolate::clickRelease(MainEditor* editor, XY pos) {
             editor->isolateEnabled = !editor->isolatedFragment.empty();
             editor->shouldUpdateRenderedIsolatedFragmentPoints = true;
         }
-        clickTimer.start();
+        releasePos = lastMousePos;
+        if (xyEqual(startPos, lastMousePos)) {
+            clickTimer.start();
+        }
     }
 }
 
@@ -86,14 +92,19 @@ void ToolRectIsolate::renderOnCanvas(MainEditor* editor, int scale)
 
 void ToolRectIsolate::rightClickPress(MainEditor* editor, XY pos)
 {
+    openSelectionOptionsContextMenu(editor);
+}
+
+void ToolRectIsolate::openSelectionOptionsContextMenu(MainEditor* editor)
+{
     g_addPopup(new PopupContextMenu({
-        {"Deselect", [editor]() {editor->deselectAndCommitToUndoStack(); }},
-        {"Invert selection", [editor]() {editor->invertSelectionAndCommitToUndoStack(); }},
-        {"Select layer alpha", [editor]() {editor->layer_selectCurrentAlpha(); }},
-        {"Fill area", [editor]() {editor->layer_fillActiveColor(); }},
-        {"Clear area", [editor]() {editor->layer_clearSelectedArea(); }},
-        {"Copy (layer)", [editor]() {editor->copyLayerToClipboard(editor->getCurrentLayer()); }},
-        {"Copy (whole image)", [editor]() {editor->copyImageToClipboard(); }},
+        { "Deselect", [editor]() {editor->deselectAndCommitToUndoStack(); } },
+        { "Invert selection", [editor]() {editor->invertSelectionAndCommitToUndoStack(); } },
+        { "Select layer alpha", [editor]() {editor->layer_selectCurrentAlpha(); } },
+        { "Fill area", [editor]() {editor->layer_fillActiveColor(); } },
+        { "Clear area", [editor]() {editor->layer_clearSelectedArea(); } },
+        { "Copy (layer)", [editor]() {editor->copyLayerToClipboard(editor->getCurrentLayer()); } },
+        { "Copy (whole image)", [editor]() {editor->copyImageToClipboard(); } },
     }));
 }
 
@@ -105,4 +116,222 @@ XY ToolRectIsolate::clampPointInsideCanvasIfParam(MainEditor* editor, XY point)
             ixmin(ixmax(point.y, 0), editor->canvas.dimensions.y - 1)
     }
     : point;
+}
+
+
+
+int ToolLassoIsolate::evalPolygonBoundsCheckVertical(XY position, bool up)
+{
+    struct edge {
+        int y, h;
+    };
+
+    int x = position.x;
+    auto& ys = xToYSelectionMap[x];
+
+    if (ys.empty()) {
+        return PolygonEvalNo;
+    }
+
+    std::sort(ys.begin(), ys.end());
+    int minY = ys.front();
+    int maxY = ys.back();
+
+    std::vector<edge> edges;
+    int ly = 0;
+    for (int& y : ys) {
+        if (y == ly + 1 && !edges.empty()) {
+            edges.back().h++;
+        }
+        else {
+            edges.push_back({ y, 1 });
+        }
+        ly = y;
+    }
+
+    int y = position.y;
+
+    int numIntersect = 0;
+    for (auto& e : edges) {
+        if (y >= e.y && y <= (e.y + e.h)) {
+            return PolygonEvalYes;
+        }
+        else if ((up && y < e.y) || (!up && y > e.y)) {
+            if (e.h > 1) {
+                return PolygonEvalMaybe;
+            }
+            numIntersect++;
+        }
+    }
+    return ((numIntersect % 2) == 1) ? PolygonEvalYes : PolygonEvalNo;
+}
+
+int ToolLassoIsolate::evalPolygonBoundsCheckHorizontal(XY position, bool up)
+{
+    struct edge {
+        int x, w;
+    };
+
+    int y = position.y;
+    auto& xs = yToXSelectionMap[y];
+
+    //these should all be sorted already
+    //std::sort(xs.begin(), xs.end());
+    int minX = xs.front();
+    int maxX = xs.back();
+
+    std::vector<edge> edges;
+    int lx = 0;
+    for (int& x : xs) {
+        if (x == lx + 1 && !edges.empty()) {
+            edges.back().w++;
+        }
+        else {
+            edges.push_back({ x,1 });
+        }
+        lx = x;
+    }
+
+    int x = position.x;
+    int numIntersect = 0;
+    for (auto& e : edges) {
+        if (x >= e.x && x <= (e.x + e.w)) {
+            return PolygonEvalYes;
+        }
+        else if ((up && x < e.x) || (!up && x > e.x)) {
+            if (e.w > 1) {
+                return PolygonEvalMaybe;
+            }
+            numIntersect++;
+        }
+    }
+    return ((numIntersect % 2) == 1) ? PolygonEvalYes : PolygonEvalNo;
+}
+
+int ToolLassoIsolate::evalPolygonBoundsCheck(XY position)
+{
+    int results[3] = { 0,0,0 };
+    results[evalPolygonBoundsCheckHorizontal(position, true)]++;
+    results[evalPolygonBoundsCheckHorizontal(position, false)]++;
+    results[evalPolygonBoundsCheckVertical(position, true)]++;
+    results[evalPolygonBoundsCheckVertical(position, false)]++;
+
+    return
+        results[PolygonEvalYes] > results[PolygonEvalNo] ? PolygonEvalYes
+        : results[PolygonEvalNo] > results[PolygonEvalYes] ? PolygonEvalNo
+        : PolygonEvalMaybe;
+}
+
+void ToolLassoIsolate::clickPress(MainEditor* editor, XY pos)
+{
+    heldDown = true;
+    startPos = lastPoint = pos;
+    yToXSelectionMap = {};
+    xToYSelectionMap = {};
+}
+
+void ToolLassoIsolate::clickDrag(MainEditor* editor, XY from, XY to)
+{
+    if (heldDown) {
+        if (!xyEqual(lastPoint, to) /*&& xyDistance(lastPoint, to) > 1*/) {
+            rasterizeLine(lastPoint, to, [this](XY p) {
+                if (!xyEqual(lastPoint, p)) {
+                    yToXSelectionMap[p.y].push_back(p.x);
+                    xToYSelectionMap[p.x].push_back(p.y);
+                }
+            });
+            lastPoint = to;
+        }
+    }
+}
+
+void ToolLassoIsolate::clickRelease(MainEditor* editor, XY pos)
+{
+    if (heldDown) {
+        heldDown = false;
+        rasterizeLine(pos, startPos, [this, pos](XY p) {
+            if (!xyEqual(pos, p)) {
+                yToXSelectionMap[p.y].push_back(p.x);
+                xToYSelectionMap[p.x].push_back(p.y);
+            }
+        });
+
+        std::vector<u64> maybePositions{};
+        std::unordered_map<u64, bool> maybePosLookup{};
+
+        ScanlineMap sm{};
+        for (auto& [y, xs] : yToXSelectionMap) {
+            std::sort(xs.begin(), xs.end());
+            int minX = xs.front();
+            int maxX = xs.back();
+
+            for (int x = minX; x <= maxX; x++) {
+                int result = evalPolygonBoundsCheck({ x,y });
+                if (result == PolygonEvalYes) {
+                    sm.addPoint({ x,y });
+                }
+                else if (result == PolygonEvalMaybe) {
+                    u64 enc = encodeXY({ x,y });
+                    maybePositions.push_back(enc);
+                    maybePosLookup[enc] = true;
+                }
+            }
+        }
+
+        XY dirs[] = {
+            {-1,-1}, {-1, 0}, {-1, 1},
+            {0,-1}, {0, 1},
+            {1,-1}, {1, 0}, {1, 1},
+        };
+        for (u64& maybePos : maybePositions) {
+            XY p = decodeXY(maybePos);
+            int yn[] = {0,0};
+            for (XY& d : dirs) {
+                XY addedPos = xyAdd(p, d);
+                if (!maybePosLookup[encodeXY(addedPos)]) {
+                    yn[sm.pointExists(addedPos) ? 1 : 0]++;
+                }
+            }
+            if (yn[1] >= yn[0]) {
+                sm.addPoint(p);
+            }
+        }
+
+        editor->commitIsolatedFragmentState(editor->isolatedFragment);
+        if (editor->eraserMode) {
+            editor->isolatedFragment.removeOtherMap(sm);
+        }
+        else {
+            if (g_ctrlModifier) {
+                editor->isolatedFragment.addOtherMap(sm);
+            }
+            else {
+                editor->isolatedFragment = sm;
+            }
+        }
+        editor->isolateEnabled = !sm.empty();
+        editor->shouldUpdateRenderedIsolatedFragmentPoints = true;
+
+        yToXSelectionMap = {};
+    }
+}
+
+void ToolLassoIsolate::renderOnCanvas(MainEditor* editor, int scale)
+{
+    if (heldDown) {
+        for (auto& [y, xs] : yToXSelectionMap) {
+            for (int& x : xs) {
+                drawSelectedPoint(editor, { x,y });
+            }
+        }
+        rasterizeLine(startPos, lastMouseMotionPos, [this, editor](XY p) {
+            drawSelectedPoint(editor, p);
+        });
+    }
+    drawSelectedPoint(editor, lastMouseMotionPos);
+}
+
+void ToolLassoIsolate::rightClickPress(MainEditor* editor, XY pos)
+{
+    ToolRectIsolate::openSelectionOptionsContextMenu(editor);
 }
