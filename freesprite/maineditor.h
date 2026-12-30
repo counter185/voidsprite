@@ -461,7 +461,7 @@ public:
     void removeWidget(Drawable* wx);
     void RecalcMousePixelTargetPoint(int x, int y);
     void FillTexture();
-    virtual void SetPixel(XY position, uint32_t color, bool pushToLastColors = true, uint8_t symmetry = 0);
+    virtual void SetPixel(XY position, uint32_t color, bool pushToLastColors = true, u8 symmetry = 0, bool ignoreIsolate = false);
     void erasePixel(XY position, u8 symmetry = 0);
     void DrawLine(XY from, XY to, uint32_t color);
     void copyImageToClipboard();

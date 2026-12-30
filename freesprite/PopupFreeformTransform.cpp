@@ -6,6 +6,7 @@
 #include "UIStackPanel.h"
 #include "UILabel.h"
 #include "UISlider.h"
+#include "UICheckbox.h"
 #include "TooltipsLayer.h"
 #include "maineditor.h"
 
@@ -14,7 +15,7 @@ PopupFreeformTransform::PopupFreeformTransform(MainEditor* caller, Layer* target
     this->caller = caller;
     this->target = target;
     targetPasteRect = target != NULL ? SDL_Rect{ 0,0, target->w, target->h } : SDL_Rect{0,0, caller->canvas.dimensions.x, caller->canvas.dimensions.y};
-    setSize({ 400, 230 });
+    setSize({ 400, 270 });
 
     UITextField* posx = new UINumberInputField(&targetPasteRect.x);
     posx->wxWidth = 120;
@@ -53,7 +54,10 @@ PopupFreeformTransform::PopupFreeformTransform(MainEditor* caller, Layer* target
             UIStackPanel::Horizontal(12, {
                 new UILabel("Preview opacity"),
                 previewOpacitySlider
-            })
+            }),
+            UIStackPanel::Horizontal(12, {
+                new UICheckbox("Paste as overlay", &overlayMode)
+            }),
         });
     sp->position = { 10, 50 };
     wxsManager.addDrawable(sp);
@@ -272,6 +276,17 @@ void PopupFreeformTransform::paste()
 
     Layer* pasteTargetLayer = caller->getCurrentLayer();
     caller->commitStateToLayer(pasteTargetLayer);
-    pasteTargetLayer->blit(pasteSrc, { targetPasteRect.x, targetPasteRect.y });
+    if (overlayMode) {
+        for (int y = 0; y < targetPasteRect.h; y++) {
+            for (int x = 0; x < targetPasteRect.w; x++) {
+                XY dstPos = { targetPasteRect.x + x, targetPasteRect.y + y };
+                pasteTargetLayer->setPixel(dstPos,
+                    alphaBlend(pasteTargetLayer->getPixelAt(dstPos), pasteSrc->getPixelAt({ x,y })));
+            }
+        }
+    }
+    else {
+        pasteTargetLayer->blit(pasteSrc, { targetPasteRect.x, targetPasteRect.y });
+    }
     delete pasteSrc;
 }

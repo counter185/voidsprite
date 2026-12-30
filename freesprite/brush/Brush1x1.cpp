@@ -12,7 +12,13 @@ void Brush1x1::clickPress(MainEditor* editor, XY pos) {
 }
 
 void Brush1x1::clickDrag(MainEditor* editor, XY from, XY to) {
-    rasterizeLine(from, to, [&](XY a) { clickPress(editor, a); });
+    if (!xyEqual(from, to)) {
+        rasterizeLine(from, to, [&](XY a) { 
+            if (!xyEqual(a, from)) {
+                clickPress(editor, a);
+            }
+        });
+    }
 }
 
 void Brush1x1::renderOnCanvas(MainEditor* editor, int scale) {

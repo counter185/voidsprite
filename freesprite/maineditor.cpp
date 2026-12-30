@@ -2345,9 +2345,9 @@ void MainEditor::FillTexture() {
     //SDL_UnlockTexture(mainTexture);
 }
 
-void MainEditor::SetPixel(XY position, uint32_t color, bool pushToLastColors, uint8_t symmetry) {
+void MainEditor::SetPixel(XY position, uint32_t color, bool pushToLastColors, u8 symmetry, bool ignoreIsolate) {
     if ((patternsCanDrawAt(position) ^ invertPattern) && (!replaceAlphaMode || (layer_getPixelAt(position) & 0xFF000000) != 0)) {
-        if (!isolateEnabled || isolatedFragment.pointExists(position)) {
+        if (ignoreIsolate || !isolateEnabled || isolatedFragment.pointExists(position)) {
 
             u8 targetColorAlpha = (u8)((eraserMode ? 0 : pickedAlpha) * (uint32ToSDLColor(color).a/255.0));
             u32 colorRGB = color & 0xFFFFFF;
@@ -4913,17 +4913,42 @@ void MainEditor::layer_promptTransform()
 {
     Layer* targetLayer = getCurrentLayer();
     Layer* ll = targetLayer->copyCurrentVariant();
+
     if (ll != NULL) {
+        XY origin = { 0,0 };
+        bool usingIsolateFragment = isolateEnabled;
+
+        if (usingIsolateFragment) {
+            Layer* llq = ll;
+            ll = visualClipLayer(ll, &isolatedFragment);
+            SDL_Rect clipRect = isolatedFragment.getMinMaxRect();
+            origin = { clipRect.x, clipRect.y };
+            delete llq;
+            if (ll == NULL) {
+                g_addNotification(NOTIF_MALLOC_FAIL);
+                return;
+            }
+        }
+
         PopupFreeformTransform* popup = new PopupFreeformTransform(this, ll);
-        popup->onFinishCallback = [this, targetLayer, ll](bool result) {
+        popup->targetPasteRect.x = origin.x;
+        popup->targetPasteRect.y = origin.y;
+        popup->onFinishCallback = [this, targetLayer, ll, usingIsolateFragment, origin](bool result) {
             if (!result) {
-                memcpy(targetLayer->pixels32(), ll->pixels32(), targetLayer->w * targetLayer->h * 4);
+                if (usingIsolateFragment) {
+                    isolatedFragment.forEachPoint([this, ll, targetLayer, origin](XY p) {
+                        targetLayer->setPixel(p, ll->getPixelAt(xySubtract(p, origin)));
+                    });
+                }
+                else {
+                    memcpy(targetLayer->pixels32(), ll->pixels32(), targetLayer->w * targetLayer->h * 4);
+                }
                 targetLayer->markLayerDirty();
             }
         };
         g_addPopup(popup);
         commitStateToLayer(targetLayer);
-        memset(targetLayer->pixels32(), isPalettized ? 0xff : 0x00, targetLayer->w * targetLayer->h * 4);
+        targetLayer->clear(usingIsolateFragment ? &isolatedFragment : NULL);
         targetLayer->markLayerDirty();
 
     } else {

@@ -5,7 +5,6 @@
 class PopupFreeformTransform : public BasePopup {
 protected:
     MainEditor* caller;
-    SDL_Rect targetPasteRect;
     
     bool pasteWholeSession = false;
     Layer* target = NULL;
@@ -13,7 +12,11 @@ protected:
     int draggingCorner = -1;
     XY dragStart = { 0,0 };
     u8 previewOpacity = 255;
+
+    bool overlayMode = true;
 public:
+    SDL_Rect targetPasteRect;
+
     std::function<void(bool)> onFinishCallback = NULL;
 
     PopupFreeformTransform(MainEditor* caller, Layer* target);

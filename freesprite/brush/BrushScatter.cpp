@@ -12,7 +12,13 @@ void BrushScatter::clickPress(MainEditor* editor, XY pos)
 
 void BrushScatter::clickDrag(MainEditor* editor, XY from, XY to)
 {
-    rasterizeLine(from, to, [&](XY a) { clickPress(editor, a); });
+    if (!xyEqual(from, to)) {
+        rasterizeLine(from, to, [&](XY a) { 
+            if (!xyEqual(a, from)) {
+                clickPress(editor, a);
+            }
+        });
+    }
 }
 
 void BrushScatter::renderOnCanvas(MainEditor * editor, int scale)

@@ -1028,7 +1028,7 @@ void WindowBlurBuffer::renderFullscreenBufferToScreen()
     if (fullscreenBuffer) {
         g_popRenderTarget();
         SDL_SetTextureAlphaMod(fullscreenBuffer, 255);
-		SDL_RenderCopy(parentWindow->rd, fullscreenBuffer, NULL, NULL);
+        SDL_RenderCopy(parentWindow->rd, fullscreenBuffer, NULL, NULL);
         g_pushRenderTarget(fullscreenBuffer);
     }
 }

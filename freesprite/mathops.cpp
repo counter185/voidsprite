@@ -1102,7 +1102,21 @@ SDL_Color rgb2sdlcolor(rgb a) {
 }
 
 u32 alphaBlend(u32 colora, u32 colorb) {
-    u32 a2 = (colorb & 0xFF000000) >> 24;
+    SDL_Color cA = uint32ToSDLColor(colora);    //dst
+    SDL_Color cB = uint32ToSDLColor(colorb);    //src
+    if (cB.a == 255) {return colorb;}
+    if (cB.a == 0) {return colora;}
+    float dstA = cA.a/255.0f;
+    float srcA = cB.a/255.0f;
+
+    return PackRGBAtoARGB(
+        (u8)(cB.r * srcA + (cA.r * (1-srcA))),
+        (u8)(cB.g * srcA + (cA.g * (1-srcA))),
+        (u8)(cB.b * srcA + (cA.b * (1-srcA))),
+        (u8)((srcA + (dstA * (1-srcA))) * 255)
+    );
+
+    /*u32 a2 = (colorb & 0xFF000000) >> 24;
     u32 alpha = a2;
     if (alpha == 0) return colora;
     if (alpha == 255) return colorb;
@@ -1114,7 +1128,7 @@ u32 alphaBlend(u32 colora, u32 colorb) {
     u32 g2 = (alpha * (colorb & 0x00FF00)) >> 8;
     u32 anew = a1 + a2;
     if (anew > 255) { anew = 255; }
-    return ((rb1 + rb2) & 0xFF00FF) + ((g1 + g2) & 0x00FF00) + (anew << 24);
+    return ((rb1 + rb2) & 0xFF00FF) + ((g1 + g2) & 0x00FF00) + (anew << 24);*/
 }
 
 u32 alphaAdd(u32 bottom, u32 top)

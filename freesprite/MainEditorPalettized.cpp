@@ -181,10 +181,10 @@ void MainEditorPalettized::exportRGB(FileExporter* exporter, PlatformNativePathS
     }
 }
 
-void MainEditorPalettized::SetPixel(XY position, uint32_t color, bool pushToLastColors, uint8_t symmetry)
+void MainEditorPalettized::SetPixel(XY position, uint32_t color, bool pushToLastColors, u8 symmetry, bool ignoreIsolate)
 {
     if ((patternsCanDrawAt(position) ^ invertPattern) && (!replaceAlphaMode || (replaceAlphaMode && layer_getPixelAt(position) != -1))) {
-        if (!isolateEnabled || (isolateEnabled && isolatedFragment.pointExists(position))) {
+        if (ignoreIsolate || !isolateEnabled || (isolateEnabled && isolatedFragment.pointExists(position))) {
             int32_t targetColor = (int32_t)color;
             if (targetColor < -1 || targetColor >= palette.size()) {
                 targetColor = -1;

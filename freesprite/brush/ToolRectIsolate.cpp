@@ -133,21 +133,26 @@ int ToolLassoIsolate::evalPolygonBoundsCheckVertical(XY position, bool up)
         return PolygonEvalNo;
     }
 
-    std::sort(ys.begin(), ys.end());
     int minY = ys.front();
     int maxY = ys.back();
 
     std::vector<edge> edges;
+    edges.resize(ys.size());
+    int nEdge = -1;
+    edge* edgesP = edges.data();
+
     int ly = 0;
     for (int& y : ys) {
-        if (y == ly + 1 && !edges.empty()) {
-            edges.back().h++;
+        if (y == ly + 1 && nEdge != -1) {
+            edgesP[nEdge].h++;
         }
         else {
-            edges.push_back({ y, 1 });
+            edgesP[++nEdge] = { y,1 };
         }
         ly = y;
     }
+
+    edges.resize(nEdge+1);
 
     int y = position.y;
 
@@ -181,16 +186,21 @@ int ToolLassoIsolate::evalPolygonBoundsCheckHorizontal(XY position, bool up)
     int maxX = xs.back();
 
     std::vector<edge> edges;
+    edges.resize(xs.size());
+    int nEdge = -1;
+    edge* edgesP = edges.data();
+
     int lx = 0;
     for (int& x : xs) {
-        if (x == lx + 1 && !edges.empty()) {
-            edges.back().w++;
+        if (x == lx + 1 && nEdge != -1) {
+            edgesP[nEdge].w++;
         }
         else {
-            edges.push_back({ x,1 });
+            edgesP[++nEdge] = { x,1 };
         }
         lx = x;
     }
+    edges.resize(nEdge+1);
 
     int x = position.x;
     int numIntersect = 0;
@@ -259,6 +269,10 @@ void ToolLassoIsolate::clickRelease(MainEditor* editor, XY pos)
         std::vector<u64> maybePositions{};
         std::unordered_map<u64, bool> maybePosLookup{};
 
+        for (auto& [x, ys] : xToYSelectionMap) {
+            std::sort(ys.begin(), ys.end());
+        }
+
         ScanlineMap sm{};
         for (auto& [y, xs] : yToXSelectionMap) {
             std::sort(xs.begin(), xs.end());
@@ -312,7 +326,8 @@ void ToolLassoIsolate::clickRelease(MainEditor* editor, XY pos)
         editor->isolateEnabled = !sm.empty();
         editor->shouldUpdateRenderedIsolatedFragmentPoints = true;
 
-        yToXSelectionMap = {};
+        yToXSelectionMap.clear();
+        xToYSelectionMap.clear();
     }
 }
 
