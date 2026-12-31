@@ -33,12 +33,21 @@ void BrushFill::resetState()
 
 void BrushFill::clickPress(MainEditor* editor, XY pos)
 {
-    g_startNewOperation([this, editor, pos]() {
+    bool fromVisual = editor->toolProperties["brush.fill.fromvisual"] == 1;
+
+    g_startNewOperation([this, editor, pos, fromVisual]() {
         Layer* currentLayer = editor->getCurrentLayer();
 
-        currentLayer->wandSelectWithOperationAt(pos, [editor](XY point) {
-            editor->SetPixel(point, editor->getActiveColor());
-        });
+        if (fromVisual) {
+            editor->VisualWandSelectWithOperationAt(pos, [editor](XY point) {
+                editor->SetPixel(point, editor->getActiveColor());
+            });
+        }
+        else {
+            currentLayer->wandSelectWithOperationAt(pos, [editor](XY point) {
+                editor->SetPixel(point, editor->getActiveColor());
+            });
+        }
         editor->getCurrentLayer()->bgOpFinished = true;
     });
 }
@@ -66,6 +75,8 @@ void BrushFill::rightClickPress(MainEditor* editor, XY pos)
 
 void BrushFill::renderOnCanvas(MainEditor* editor, int scale) {
 
+    bool fromVisual = editor->toolProperties["brush.fill.fromvisual"] == 1;
+
     previewXBList.iPromiseNotToPutDuplicatePoints = true;
     XY canvasDrawPoint = editor->canvas.currentDrawPoint;
     if ((editor != lastEditor || !xyEqual(lastMouseMotionPos, previewLastPosition))
@@ -73,7 +84,9 @@ void BrushFill::renderOnCanvas(MainEditor* editor, int scale) {
             == previewClosedList.end()*/) {
         lastEditor = editor;
         previewLastPosition = lastMouseMotionPos;
-        previewSearchingColor = editor->getCurrentLayer()->getPixelAt(previewLastPosition);
+        previewSearchingColor = 
+            fromVisual ? editor->pickColorFromAllLayers(previewLastPosition)
+            : editor->getCurrentLayer()->getPixelAt(previewLastPosition);
 
         timeStarted = SDL_GetTicks64();
         timeNextIter = timeStarted;
@@ -97,7 +110,9 @@ void BrushFill::renderOnCanvas(MainEditor* editor, int scale) {
 
         std::vector<XY> nextList;
         for (XY& openListElement : previewOpenList) {
-            uint32_t pixelRn = editor->getCurrentLayer()->getPixelAt(openListElement);
+            uint32_t pixelRn = 
+                fromVisual ? editor->pickColorFromAllLayers(openListElement)
+                : editor->getCurrentLayer()->getPixelAt(openListElement);
             XY tilePosSelected = editor->ssne.tileDimensions.x == 0
                 ? XY{0,0}
                 : XY{

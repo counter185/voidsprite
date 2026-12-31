@@ -21,9 +21,14 @@ public:
     std::string getName() override { return TL("vsp.brush.fill"); }
     std::string getTooltip() override { return TL("vsp.brush.fill.desc:v2"); }
     std::string getIconPath() override { return "brush_fill.png"; }
+    std::map<std::string, BrushProperty> getProperties() override {
+        return {
+            {"brush.fill.fromvisual", BRUSH_BOOL_PROPERTY(TL("vsp.brush.param.samplewholeimage"), 0)}
+        };
+    }
     XY getSection() override { return XY{ 0,1 }; }
 
-    void resetState() override;;
+    void resetState() override;
     void clickPress(MainEditor* editor, XY pos) override;
     void clickDrag(MainEditor* editor, XY from, XY to) override;
     void clickRelease(MainEditor* editor, XY pos) override {}

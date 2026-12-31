@@ -463,6 +463,7 @@ public:
     void FillTexture();
     virtual void SetPixel(XY position, uint32_t color, bool pushToLastColors = true, u8 symmetry = 0, bool ignoreIsolate = false);
     void erasePixel(XY position, u8 symmetry = 0);
+    void VisualWandSelectWithOperationAt(XY pos, std::function<void(XY)> forEachPoint);
     void DrawLine(XY from, XY to, uint32_t color);
     void copyImageToClipboard();
     void copyLayerToClipboard(Layer* l);

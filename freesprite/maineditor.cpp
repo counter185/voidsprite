@@ -2397,6 +2397,37 @@ void MainEditor::erasePixel(XY position, u8 symmetry)
     }
 }
 
+void MainEditor::VisualWandSelectWithOperationAt(XY pos, std::function<void(XY)> forEachPoint)
+{
+    u32 pixel = pickColorFromAllLayers(pos);
+    ScanlineMap ret;
+    std::vector<XY> openList;
+    openList.push_back(pos);
+    std::vector<XY> nextList;
+    while (!openList.empty()) {
+        for (XY& openListElement : openList) {
+            uint32_t pixelRn = pickColorFromAllLayers(openListElement);
+            if (pointInBox(openListElement, { 0,0,canvas.dimensions.x, canvas.dimensions.y }) &&
+                !ret.pointExists(openListElement) &&
+                (pixelRn == pixel || (!isPalettized && pixelRn >> 24 == 0 && pixel >> 24 == 0))) {
+                ret.addPoint(openListElement);
+                forEachPoint(openListElement);
+                XY p[] = {
+                    {0,  1 },
+                    {0,  -1},
+                    {1,  0 },
+                    {-1, 0 }
+                };
+                for (XY& pp : p) {
+                    nextList.push_back(xyAdd(openListElement, pp));
+                }
+            }
+        }
+        openList = nextList;
+        nextList.clear();
+    }
+}
+
 void MainEditor::DrawLine(XY from, XY to, uint32_t color) {
     rasterizeLine(from, to, [&](XY a)->void {
         SetPixel(a, color);
