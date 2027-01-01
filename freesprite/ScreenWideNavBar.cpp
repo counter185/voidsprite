@@ -81,7 +81,7 @@ void ScreenWideNavBar::render(XY position) {
             for (auto& [scancode, section] : keyBinds) {
                 if (section.button != NULL) {
                     XY underButton = xyAdd(section.button->position, { 0, (int)(section.button->wxHeight * XM1PW3P1(focusTimer.percentElapsedTime(200))) });
-                    SDL_Rect underButtonRect = { underButton.x, underButton.y, section.button->wxWidth, 60 };
+                    SDL_Rect underButtonRect = { underButton.x, underButton.y, section.button->wxWidth, UISCALED(60) };
                     bgSectionHint.fill(underButtonRect);
                     g_fnt->RenderString(frmt("[{}]", SDL_GetScancodeName(scancode)), underButton.x + 5, underButton.y, 
                         { sectionHintColor.r,sectionHintColor.g,sectionHintColor.b,(u8)(220 * focusTimer.percentElapsedTime(200))}, UISCALED(26));

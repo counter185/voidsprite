@@ -391,6 +391,18 @@ public:
         }
         return {min.x, min.y, max.x - min.x, max.y - min.y};
     }
+
+    void offset(XY by) {
+        std::map<int, std::vector<ScanlineMapElement>> c;
+        for (auto& [i, smes] : scanlineMap) {
+            for (auto& sme : smes) {
+                sme.origin.x += by.x;
+                sme.origin.y = i + by.y;
+            }
+            c[i + by.y] = smes;
+        }
+        scanlineMap = c;
+    }
 };
 //todo ^ make the above into an intlinemap too
 

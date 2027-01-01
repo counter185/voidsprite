@@ -178,7 +178,7 @@ public:
     }
 
     virtual void updateTexture() {
-        uint8_t* pixels;
+        u8* pixels = NULL;
         u32 pitch;
         if (renderData[g_rd].tex == NULL || !xyEqual(renderData[g_rd].texDimensions, XY{w,h})) {
             if (renderData[g_rd].tex != NULL) {
@@ -237,21 +237,25 @@ public:
     SDL_Texture* renderToTexture() {
         SDL_Texture* ret = tracked_createTexture(g_rd, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, w, h);
         SDL_SetTextureBlendMode(ret, SDL_BLENDMODE_BLEND);
-        uint8_t* pixels;
+        u8* pixels = NULL;
         int pitch;
-        SDL_LockTexture(ret, NULL, (void**)&pixels, &pitch);
-        if (!isPalettized) {
-            copyPixelsToTexture(pixels32(), w, h, pixels, pitch);
-        }
-        else {
-            uint32_t* px32 = (uint32_t*)pixels;
-            for (int y = 0; y < h; y++) {
-                for (int x = 0; x < w; x++) {
-                    ARRAY2DPOINT(px32, x,y, pitch/4) = getVisualPixelAt(XY{ x,y });
+        if (SDL_LockTexture(ret, NULL, (void**)&pixels, &pitch)) {
+            if (!isPalettized) {
+                copyPixelsToTexture(pixels32(), w, h, pixels, pitch);
+            }
+            else {
+                uint32_t* px32 = (uint32_t*)pixels;
+                for (int y = 0; y < h; y++) {
+                    for (int x = 0; x < w; x++) {
+                        ARRAY2DPOINT(px32, x, y, pitch / 4) = getVisualPixelAt(XY{ x,y });
+                    }
                 }
             }
+            SDL_UnlockTexture(ret);
         }
-        SDL_UnlockTexture(ret);
+        else {
+            logerr("renderToTexture LockTexture failed");
+        }
 
         return ret;
     }

@@ -304,6 +304,10 @@ public:
     bool penAltButtonDown = false;
     double penPressure = 1.0f;
 
+    bool offsetIsolateHold = false;
+    XY offsetIsolateHoldOrigin = { 0,0 };
+    Timer64 offsetIsolateHoldTimer;
+
     bool layerMoveHold = false;
     XY layerMoveHoldOrigin = { 0,0 };
     Timer64 layerMoveHoldTimer;
@@ -447,6 +451,10 @@ public:
     void inputMoveHoldPressed();
     void inputMoveHoldReleased();
     XY inputMoveHoldOffset();
+
+    void inputOffsetIsolateHoldPressed();
+    void inputOffsetIsolateHoldReleased();
+    XY inputOffsetIsolateHoldOffset();
 
     void focusOnColorInputTextBox();
     void initLayers();

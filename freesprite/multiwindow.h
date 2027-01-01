@@ -64,8 +64,8 @@ public:
     std::vector<BasePopup*> popupStack;
     int currentScreen = 0;
     Timer64 screenSwitchTimer;
-    XY unscaledWindowSize;
-    XY scaledWindowSize;
+    XY unscaledWindowSize = {0,0};
+    XY scaledWindowSize = {0,0};
     int renderScale = 1;
     SDL_Texture* screenPreviewFB = NULL;
     SDL_Texture* viewport = NULL;

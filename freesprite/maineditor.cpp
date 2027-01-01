@@ -64,7 +64,6 @@
 #include "PopupCanvasResize.h"
 #include "PopupRenameLayer.h"
 #include "PopupRecordTimelapse.h"
-#include "multiwindow.h"
 #include "thumbnail_loader.h"
 #include "videoencoder.h"
 #include "io/io_voidsprite.h"
@@ -340,6 +339,24 @@ void MainEditor::RenderCanvas()
             SDL_RenderDrawRect(g_rd, &r);
             g_ttp->addTooltip(Tooltip{ {r.x, r.y}, frmt("Offset: {}:{}", offset.x, offset.y), {255,255,255,255}, layerMoveHoldTimer.percentElapsedTime(400)});
         }
+    }
+
+    //render isolatehold
+    if (offsetIsolateHold && isolateEnabled) {
+        XY offset = inputOffsetIsolateHoldOffset();
+        SDL_Rect isolateBounds = isolatedFragment.getMinMaxRect();
+        SDL_Rect isolateBoundsOffs = isolateBounds;
+        isolateBoundsOffs.x += offset.x;
+        isolateBoundsOffs.y += offset.y;
+        SDL_Rect r = canvas.canvasRectToScreenRect(isolateBounds);
+        SDL_Rect r2 = canvas.canvasRectToScreenRect(isolateBoundsOffs);
+
+        SDL_Color accent = getAccentColor();
+        SDL_SetRenderDrawColor(g_rd, accent.r, accent.g, accent.b, 0x60);
+        SDL_RenderDrawRect(g_rd, &r);
+        SDL_SetRenderDrawColor(g_rd, accent.r, accent.g, accent.b, 0x90);
+        SDL_RenderDrawRect(g_rd, &r2);
+        g_ttp->addTooltip(Tooltip{ {r.x, r.y}, frmt("Offset: {}:{}", offset.x, offset.y), {255,255,255,255}, offsetIsolateHoldTimer.percentElapsedTime(400)});
     }
 
     //render over/under canvas references
@@ -993,8 +1010,8 @@ void MainEditor::inputMoveHoldReleased()
                 SDL_Rect r = { 0,0,l->w, l->h };
                 Layer* ll = isPalettized ? LayerPalettized::tryAllocIndexedLayer(l->w, l->h) : Layer::tryAllocLayer(l->w, l->h);
                 if (ll != NULL) {
-                    memcpy(ll->pixels32(), l->pixels32(), l->w * l->h * 4);
-                    memset(l->pixels32(), isPalettized ? -1 : 0, l->w * l->h * 4);
+                    memcpy(ll->pixels32(), l->pixels32(), 4ULL * l->w * l->h);
+                    memset(l->pixels32(), isPalettized ? -1 : 0, 4ULL * l->w * l->h);
                     l->blit(ll, offset, r, true);
                     delete ll;
                     l->markLayerDirty();
@@ -1010,6 +1027,28 @@ void MainEditor::inputMoveHoldReleased()
 XY MainEditor::inputMoveHoldOffset()
 {
     return xySubtract(mousePixelTargetPoint, layerMoveHoldOrigin);
+}
+
+void MainEditor::inputOffsetIsolateHoldPressed()
+{
+    offsetIsolateHold = true;
+    offsetIsolateHoldOrigin = mousePixelTargetPoint;
+    offsetIsolateHoldTimer.start();
+}
+
+void MainEditor::inputOffsetIsolateHoldReleased()
+{
+    offsetIsolateHold = false;
+    if (isolateEnabled) {
+        commitIsolatedFragmentState(isolatedFragment);
+        isolatedFragment.offset(inputOffsetIsolateHoldOffset());
+        shouldUpdateRenderedIsolatedFragmentPoints = true;
+    }
+}
+
+XY MainEditor::inputOffsetIsolateHoldOffset()
+{
+    return xySubtract(mousePixelTargetPoint, offsetIsolateHoldOrigin);
 }
 
 void MainEditor::DrawForeground()
@@ -4488,8 +4527,8 @@ void MainEditor::networkCanvasProcessCommandFromClient(std::string command, NetS
     }
     //layer data request
     else if (command == "LRRQ") {
-        u32 frameIndex;
-        u32 index;
+        u32 frameIndex = 0;
+        u32 index = 0;
         networkReadBytes(inMessage, (u8*)&frameIndex, 4);
         networkReadBytes(inMessage, (u8*)&index, 4);
 

@@ -300,6 +300,11 @@ void g_initKeybinds()
             [](void* d) { ((MainEditor*)d)->inputMoveHoldPressed(); },
             [](void* d) { ((MainEditor*)d)->inputMoveHoldReleased(); }
         ));
+    g_keybindManager.addKeybind("maineditor", "isolate_offset_hold",
+        KeyCombo(TL("vsp.keybinds.maineditor.isolatedraghold"), KEY_UNASSIGNED, false, false, GAMEPAD_UNASSIGNED,
+            [](void* d) { ((MainEditor*)d)->inputOffsetIsolateHoldPressed(); },
+            [](void* d) { ((MainEditor*)d)->inputOffsetIsolateHoldReleased(); }
+        ));
 
 
     //split session editor keybinds

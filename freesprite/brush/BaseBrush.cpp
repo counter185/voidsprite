@@ -13,8 +13,6 @@
 #include "BrushCurve.h"
 #include "ToolRectMove.h"
 #include "Brush9SegmentRect.h"
-#include "Brush1x1ArcX.h"
-#include "Brush1x1ArcY.h"
 #include "BrushGradient.h"
 #include "BrushReplaceColor.h"
 #include "ToolRectFlip.h"

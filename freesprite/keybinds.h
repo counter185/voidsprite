@@ -175,7 +175,7 @@ public:
     }
 
     bool processKeybinds(SDL_Event evt, std::string inRegion, void* caller, bool highPriority = false) {
-        for (auto [id, kc] : regions[inRegion].keybinds) {
+        for (auto& [id, kc] : regions[inRegion].keybinds) {
             if (kc.highPriority == highPriority && kc.executeIfHit(evt, caller)) {
                 return true;
             }
@@ -185,8 +185,8 @@ public:
 
     std::vector<std::string> serializeKeybinds() {
         std::vector<std::string> ret;
-        for (auto [region, regionData] : regions) {
-            for (auto [key, kc] : regionData.keybinds) {
+        for (auto& [region, regionData] : regions) {
+            for (auto& [key, kc] : regionData.keybinds) {
                 ret.push_back(frmt("{}/{}:{}+{}+{}:{}", 
                     region, key, (int)kc.key, kc.ctrl ? "1" : "0", kc.shift ? "1" : "0", (int)kc.gamepadButton));
             }
@@ -226,7 +226,7 @@ public:
     }
 
     void deserializeKeybinds(std::vector<std::string> lines) {
-        for (auto line : lines) {
+        for (auto& line : lines) {
             deserializeKeybindLine(line);
         }
     }
